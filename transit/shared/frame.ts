@@ -148,6 +148,15 @@ export class Frame {
     this.put(el);
   }
 
+  /** The full-screen bitmap behind everything else, whenever it is drawn (see ./look.ts). */
+  backdrop(data: string): void {
+    const id = "backdrop";
+    this.current.push(id);
+    if (this.live.get(id) === data) return;
+    this.live.set(id, data);
+    this.changed.push({ id, type: "xpmbitmap", data, x: 0, y: 0, z_index: 0 } as unknown as AnyEl);
+  }
+
   /** Firmware-rendered countdown/up timer to a unix timestamp (seconds). Drawn in the superscript font. */
   countdown(id: string, unixSeconds: number, x: number, y: number, o: { direction?: "time_left" | "time_since"; showHours?: "when_non_zero" | "always"; color?: string; align?: Align } = {}): void {
     const el = {

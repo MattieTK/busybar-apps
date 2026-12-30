@@ -1,7 +1,7 @@
 {
   "name": "netcloud",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Cloudflare (NET) stock price with an orange cloud",
   "author": "Matt TK",
   "type": "module",

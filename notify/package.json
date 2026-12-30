@@ -1,7 +1,7 @@
 {
   "name": "notify",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Push messages from ntfy on your BUSY Bar",
   "author": "Matt TK",
   "type": "module",

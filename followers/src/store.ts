@@ -1,6 +1,6 @@
 // Daily baselines ("+12 today") and celebrated milestones, kept in one small localStorage entry.
 // Every setItem rewrites flash, so it is written only when something new must be remembered:
-// the first reading of a counter each day, and a milestone celebration.
+// one reading per counter and hour, and a milestone celebration.
 
 const KEY = "followers.v1";
 
@@ -10,7 +10,16 @@ interface Doc {
   base: Record<string, number>;
   /** Highest milestone already celebrated (or passed before we started watching) per counter. */
   ms: Record<string, number>;
+  /** Hourly readings, oldest first, for the graph behind the number. */
+  hist?: Record<string, number[]>;
+  /** When each of those was last added, ms. */
+  at?: Record<string, number>;
 }
+const HOUR = 3_600_000;
+const POINTS = 48;
+
+/** Hourly readings of a counter, oldest first. */
+export const trend = (key: string): number[] => load().hist?.[key] ?? [];
 
 let doc: Doc | null = null;
 
@@ -60,6 +69,13 @@ export function record(key: string, value: number, keys: string[], now = Date.no
     dirty = true;
   }
   for (const k in d.ms) if (keys.indexOf(k) === -1) { delete d.ms[k]; dirty = true; }
+  const hist = (d.hist = d.hist ?? {}), at = (d.at = d.at ?? {});
+  for (const k in hist) if (keys.indexOf(k) === -1) { delete hist[k]; delete at[k]; dirty = true; }
+  if (now - (at[key] ?? 0) >= HOUR) {
+    hist[key] = (hist[key] ?? []).concat(value).slice(-POINTS);
+    at[key] = now;
+    dirty = true;
+  }
   if (typeof d.base[key] !== "number") { d.base[key] = value; dirty = true; }
   const m = milestoneBelow(value);
   let crossed = 0;

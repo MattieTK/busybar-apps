@@ -21,7 +21,7 @@
     },
     "lastfm_api_key": {
       "label": "Last.fm API key",
-      "description": "Only for Last.fm. Create a free key at last.fm/api/account/create.",
+      "description": "Only for Last.fm, which gives keys to paying Pro members only. ListenBrainz is free, needs no key, and can follow your Spotify.",
       "type": "string",
       "default": "",
       "max_length": 64,

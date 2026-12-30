@@ -1,10 +1,9 @@
 // Countdown: big, friendly countdowns to the days you care about.
 //
-//   ┌──────────────────────────────────────────┐
-//   │ 53   Christmas                          •│
-//   │ 53   days 14h                           ·│
-//   │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀────── │  progress since the last one
-//   └──────────────────────────────────────────┘
+//   53  Christmas
+//       days
+//
+// The background is the event's colour, brighter for the part of the wait that is over.
 //
 // Under 24 hours the firmware's own countdown element ticks the seconds on the device (no requests);
 // the app itself repaints once a minute. At zero: confetti, a chime and the notification LED.
@@ -18,6 +17,7 @@ import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
 import { playAudio } from "@shared/device";
+import { backdrop, filled, GREY, tint, toast as drawToast, TROUBLE, type Tint } from "@shared/look";
 import { ascii, width } from "@shared/text";
 import { C } from "@shared/ui";
 import type { DeviceFont } from "@shared/device";
@@ -67,8 +67,6 @@ let party: { key: string; start: number; until: number } | null = null;
 let toast = "";
 
 // ------------------------------------------------------------------------------------ helpers
-/** Same colour at a lower alpha ("#RRGGBBAA"). */
-const alpha = (c: string, a: number) => c.slice(0, 7) + Math.round(a * 255).toString(16).padStart(2, "0").toUpperCase();
 
 function viewsFor(o: Occurrence, now: number): View[] {
   if (o.def.error) return ["count"];
@@ -84,12 +82,12 @@ function currentView(o: Occurrence, now: number): View {
 
 /** Big number on the left, picking the largest font it fits. Returns the x where the right column starts. */
 function bigNumber(f: Frame, text: string, color: string): number {
-  const fonts: Array<[DeviceFont, number]> = [["extra_large", -1], ["large", 0], ["bold", 2]];
+  const fonts: Array<[DeviceFont, number]> = [["extra_large", 1], ["large", 2], ["bold", 4]];
   for (const [font, y] of fonts) {
     const w = width(text, font);
     if (w <= 36 || font === "bold") {
-      f.text("big", text, 1, y, { font, color });
-      return w + 4;
+      f.text("big", text, 2, y, { font, color });
+      return w + 6;
     }
   }
   return 0;
@@ -100,7 +98,7 @@ function sideLines(f: Frame, x: number, name: string, detail: string, color: str
   const room = 70 - x;
   const nameScroll = width(name, "small") > room;
   f.text("name", name, x, -1, { font: "small", color, width: room, ...(nameScroll ? { scroll: 600 } : {}) });
-  f.text("detail", detail, x, 5, { font: "small", color: detailColor, width: room });
+  f.text("detail", detail, x, 7, { font: "small", color: detailColor, width: room });
 }
 
 /**
@@ -113,23 +111,12 @@ function centered(f: Frame, id: string, text: string, y: number, color: string, 
   f.text(id, text, 36, y + 1, { font: "small", color, align: "top_mid", width: room, scroll: 600, z });
 }
 
-/** Progress bar across the bottom: rows 14-15. */
-function progress(f: Frame, frac: number, color: string): void {
-  const W = 69;
-  const fill = Math.max(0, Math.min(W, Math.round(frac * W)));
-  f.rect("bar-bg", 0, 14, W, 2, { fill: alpha(color, 0.18) });
-  if (fill > 0) f.rect("bar", 0, 14, fill, 2, { fill: color });
-  if (fill > 0 && fill < W) f.rect("bar-head", fill - 1, 14, 1, 2, { fill: C.white });
+/** The event's colour over the whole screen, `done` (0-1) of it brighter. */
+function stage(f: Frame, t: Tint, done?: number): void {
+  const now = occs[index]!;
+  backdrop(f, { tint: t, graph: done === undefined ? undefined : filled(done, 72), top: -1 }, { index, count: occs.length, color: now.def.color.slice(0, 7) });
 }
-
-/** Vertical page dots in the right-most column. */
-function dots(f: Frame): void {
-  if (occs.length < 2) return;
-  for (let i = 0; i < occs.length; i++) {
-    const on = i === index;
-    f.rect(`dot-${i}`, 71, 1 + i * 2, 1, 1, { fill: on ? occs[i]!.def.color : C.faint });
-  }
-}
+const label = (o: Occurrence): string => tint(o.def.color).label;
 
 function ageOf(o: Occurrence): number {
   if (o.def.auto || o.def.repeat !== "yearly" || o.def.kind !== "birthday") return 0;
@@ -143,20 +130,22 @@ function drawUpcoming(f: Frame, o: Occurrence, now: number): void {
   const left = o.at - now;
   const view = currentView(o, now);
   const name = def.name;
+  const span = o.at - o.from;
+  stage(f, tint(def.color), Number.isFinite(span) && span > 0 ? (now - o.from) / span : 0);
 
   if (view === "date") {
     const age = ageOf(o);
-    f.text("name", name, 1, -1, { font: "small", color: def.color, width: age ? 51 : 69, ...(width(name, "small") > (age ? 51 : 69) ? { scroll: 600 } : {}) });
-    if (age) f.text("age", ordinal(age), 70, -1, { font: "small", color: C.dim, align: "top_right" });
+    f.text("name", name, 2, -1, { font: "small", color: label(o), width: age ? 50 : 67, ...(width(name, "small") > (age ? 50 : 67) ? { scroll: 600 } : {}) });
+    if (age) f.text("age", ordinal(age), 69, -1, { font: "small", color: C.dim, align: "top_right" });
     const midnight = def.h === 0 && def.mi === 0 && def.s === 0;
     const when = `${formatDate(o.at, now)}${midnight ? "" : " " + formatClock(o.at, clock24)}`;
-    f.text("detail", when, 1, 5, { font: "small", color: C.white, width: 70 });
+    f.text("detail", when, 2, 7, { font: "small", color: C.white, width: 67 });
   } else if (left < DAY) {
     // The firmware ticks this one: zero requests per second.
-    f.text("name", name, 1, -1, { font: "small", color: def.color, width: 70, ...(width(name, "small") > 70 ? { scroll: 600 } : {}) });
-    f.countdown("cd", o.at / 1000, 1, 5, { direction: "time_left", showHours: "always", color: C.white });
+    f.text("name", name, 2, -1, { font: "small", color: label(o), width: 67, ...(width(name, "small") > 67 ? { scroll: 600 } : {}) });
+    f.countdown("cd", o.at / 1000, 2, 7, { direction: "time_left", showHours: "always", color: C.white });
     const today = new Date(o.at).getDate() === new Date(now).getDate();
-    f.text("when", `${today ? "today" : "tmrw"} ${formatClock(o.at, clock24)}`, 70, 5, { font: "small", color: C.dim, align: "top_right" });
+    f.text("when", `${today ? "today" : "tmrw"} ${formatClock(o.at, clock24)}`, 69, 7, { font: "small", color: "#FFFFFFB0", align: "top_right" });
   } else {
     const days = Math.floor(left / DAY);
     const hours = Math.floor((left % DAY) / HOUR);
@@ -171,20 +160,18 @@ function drawUpcoming(f: Frame, o: Occurrence, now: number): void {
       if (view === "weeks") detail += " left";
     }
     const x = bigNumber(f, big, C.white);
-    sideLines(f, x, name, detail, def.color, C.white);
+    sideLines(f, x, name, detail, label(o), C.white);
   }
 
-  const span = o.at - o.from;
-  const frac = Number.isFinite(span) && span > 0 ? (now - o.from) / span : 0;
-  progress(f, frac, def.color);
 }
 
 /** Static "it's on" screen (after the confetti). */
 function drawActive(f: Frame, o: Occurrence, now: number): void {
   const def = o.def;
   const view = currentView(o, now);
+  stage(f, tint(def.color));
   sparkles(f, def.color, now, false);
-  centered(f, "name", def.name, -1, def.color, 64);
+  centered(f, "name", def.name, -1, label(o), 62);
   let line: string;
   if (view === "date") line = `${formatDate(o.at, now)} ${formatClock(o.at, clock24)}`;
   else if (def.kind === "weekend") line = "enjoy it!";
@@ -192,34 +179,36 @@ function drawActive(f: Frame, o: Occurrence, now: number): void {
     const age = ageOf(o);
     line = age ? `happy ${ordinal(age)}!` : now - o.at < HOUR ? "is happening!" : "is today!";
   }
-  f.text("detail", line, 36, 7, { font: "small", color: C.white, align: "top_mid" });
+  f.text("detail", line, 36, 8, { font: "small", color: C.white, align: "top_mid" });
 }
 
 function drawPast(f: Frame, o: Occurrence, now: number): void {
   const def = o.def;
   const ago = now - o.at;
   const view = currentView(o, now);
+  stage(f, GREY);
   if (view === "date") {
-    f.text("name", def.name, 1, -1, { font: "small", color: def.color, width: 70 });
-    f.text("detail", `was ${formatDate(o.at, now)}`, 1, 5, { font: "small", color: C.dim, width: 70 });
+    f.text("name", def.name, 2, -1, { font: "small", color: label(o), width: 67 });
+    f.text("detail", `was ${formatDate(o.at, now)}`, 2, 7, { font: "small", color: C.dim, width: 67 });
     return;
   }
   if (ago < DAY) {
-    f.text("name", def.name, 1, -1, { font: "small", color: def.color, width: 70 });
-    f.countdown("cd", o.at / 1000, 1, 5, { direction: "time_since", showHours: "always", color: C.dim });
-    f.text("when", "ago", 70, 5, { font: "small", color: C.dim, align: "top_right" });
+    f.text("name", def.name, 2, -1, { font: "small", color: label(o), width: 67 });
+    f.countdown("cd", o.at / 1000, 2, 7, { direction: "time_since", showHours: "always", color: C.dim });
+    f.text("when", "ago", 69, 7, { font: "small", color: C.dim, align: "top_right" });
     return;
   }
   const days = Math.floor(ago / DAY);
   let big = String(days), detail = days === 1 ? "day since" : "days since";
   if (view === "weeks" && days >= 7) { big = String(Math.floor(days / 7)); detail = `wk ${days % 7}d ago`; }
   const x = bigNumber(f, big, C.dim);
-  sideLines(f, x, def.name, detail, def.color, C.dim);
+  sideLines(f, x, def.name, detail, label(o), C.dim);
 }
 
 function drawError(f: Frame, o: Occurrence): void {
-  f.text("name", `Event ${o.def.slot}: ${o.def.name}`, 1, -1, { font: "small", color: C.amber, width: 70, scroll: 600 });
-  f.text("detail", `date? ${o.def.error ?? ""}`, 1, 7, { font: "small", color: C.dim, width: 70, scroll: 600 });
+  stage(f, TROUBLE);
+  f.text("name", `Event ${o.def.slot}: ${o.def.name}`, 1, -1, { font: "small", color: C.amber, width: 67, scroll: 600 });
+  f.text("detail", `date? ${o.def.error ?? ""}`, 1, 7, { font: "small", color: C.dim, width: 67, scroll: 600 });
 }
 
 // ------------------------------------------------------------------------------------ celebration
@@ -251,21 +240,24 @@ function sparkles(f: Frame, color: string, now: number, animated: boolean): void
 
 function drawParty(f: Frame, o: Occurrence, now: number): void {
   const def = o.def;
+  backdrop(f, { tint: tint(def.color) });
   sparkles(f, def.color, now, true);
   const flash = Math.floor((now - (party?.start ?? now)) / 400) % 2 === 0;
-  centered(f, "name", def.name, -1, flash ? C.white : def.color, 72, 2);
+  centered(f, "name", def.name, -1, flash ? C.white : label(o), 72, 2);
   const age = ageOf(o);
-  f.text("detail", def.kind === "weekend" ? "it's the weekend!" : age ? `happy ${ordinal(age)}!` : "it's time!", 36, 7, { font: "small", color: flash ? def.color : C.white, align: "top_mid", z: 2 });
+  f.text("detail", def.kind === "weekend" ? "it's the weekend!" : age ? `happy ${ordinal(age)}!` : "it's time!", 36, 8, { font: "small", color: flash ? label(o) : C.white, align: "top_mid", z: 2 });
 }
 
 // ------------------------------------------------------------------------------------ frame
 function draw(f: Frame): void {
   const now = Date.now();
   if (!ready) {
+    backdrop(f, { tint: GREY });
     f.text("loading", "Countdown", 36, 4, { font: "small", color: C.dim, align: "top_mid" });
     return;
   }
   if (occs.length === 0) {
+    backdrop(f, { tint: TROUBLE });
     f.text("name", "No events", 36, -1, { font: "small", color: C.amber, align: "top_mid" });
     f.text("detail", "add some in settings", 36, 7, { font: "small", color: C.dim, align: "top_mid" });
     return;
@@ -276,11 +268,7 @@ function draw(f: Frame): void {
   else if (o.phase === "upcoming") drawUpcoming(f, o, now);
   else if (o.phase === "active") drawActive(f, o, now);
   else drawPast(f, o, now);
-  dots(f);
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E8", z: 10 });
-    f.text("toast", toast, 36, 4, { font: "small", color: C.white, align: "top_mid", z: 11 });
-  }
+  drawToast(f, toast);
 }
 
 // ------------------------------------------------------------------------------------ app

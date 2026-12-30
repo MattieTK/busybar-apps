@@ -1,9 +1,9 @@
 // NET Cloud: Cloudflare's stock price beside an orange cloud.
 //
-//   ┌────────────────────────────────────────┐
-//   │  ▄██▄       $280.70                    │
-//   │ ██NET██▄    -9.54%  ▁▃▂▅▃▁ (spark)      │
-//   └────────────────────────────────────────┘
+//    ▄██▄      1D   -9.54%
+//   ██NET██▄   $280.70
+//
+// The background is the price over the chosen range.
 //
 // Encoder: chart range 1D / 5D / 1M / 1Y · OK: details (day range, market session) · Start: refresh · Back: quit.
 
@@ -12,26 +12,30 @@ import { Lifecycle } from "@shared/lifecycle";
 import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
-import { sparkline } from "@shared/pixels";
+import { backdrop, LABEL_Y, spread, tint, VALUE_Y } from "@shared/look";
 import { ascii, width } from "@shared/text";
 import { C } from "@shared/ui";
 import { registerFontMaps } from "@busy-app/busy-lib";
-import { normal, small } from "@busy-app/busy-lib/fonts";
+import { bold, normal, small } from "@busy-app/busy-lib/fonts";
 import { cloudXpm, CLOUD_H } from "./cloud.ts";
 import { fetchQuote, money, pct, RANGE_LABEL, RANGES, type Quote, type Range } from "./quote.ts";
 
 // The price font is chosen at run time, so its metrics are registered explicitly.
+registerFontMaps(bold);
 registerFontMaps(normal);
 registerFontMaps(small);
 
 const APP = manifest.id;
-const LEFT = 24; // the text column starts right of the cloud
+const LEFT = 26; // the text column starts right of the cloud
 const ORANGE = "#F38020FF";
+const GLOW = tint(ORANGE);
 
 let symbol = "NET";
 let range: Range = "1d";
 let alertPercent = 5;
 let quote: Quote | undefined;
+/** The range `quote` was asked for: the encoder can be ahead of it. */
+let shown: Range = "1d";
 let error = "";
 let details = false;
 let glow = false;
@@ -41,9 +45,17 @@ let alerted = false;
 
 const SESSION_TEXT = { pre: "PRE-MKT", open: "OPEN", post: "AFTER", closed: "CLOSED" } as const;
 
+/** The price in the biggest font that fits: never truncated, the $ goes first. */
+function priceText(q: Quote): readonly [string, "bold" | "normal" | "small"] {
+  const full = money(q.price), bare = money(q.price, false);
+  return ([[full, "bold"], [full, "normal"], [bare, "bold"], [bare, "normal"], [bare, "small"]] as const).find(([t, font]) => width(t, font) <= 72 - LEFT) ?? [bare, "small"];
+}
+
 function draw(f: Frame): void {
-  f.xpm("cloud", cloudXpm(glow), 0, Math.floor((16 - CLOUD_H) / 2));
-  f.text("ticker", ascii(symbol).slice(0, 4), 10, 8, { font: "tiny", color: C.white, align: "top_mid", z: 1 });
+  const pick = quote ? priceText(quote) : null;
+  backdrop(f, { tint: GLOW, graph: quote && !details ? spread(quote.spark, 72) : undefined, quiet: [[0, LEFT - 1], [LEFT - 1, LEFT + 1 + (pick ? width(pick[0], pick[1]) : 0)]] });
+  f.xpm("cloud", cloudXpm(glow), 1, Math.floor((16 - CLOUD_H) / 2));
+  f.text("ticker", ascii(symbol).slice(0, 4), 11, 8, { font: "tiny", color: C.white, align: "top_mid", z: 1 });
 
   if (!quote) {
     if (error) {
@@ -55,42 +67,31 @@ function draw(f: Frame): void {
     return;
   }
 
-  const up = quote.change >= 0;
-  const room = 72 - LEFT;
+  const room = 71 - LEFT;
 
   if (details) {
     // Today's range: low and high, a bar with the current price marked, then session and day change.
     f.text("d-lo", money(quote.low, false), LEFT, 0, { font: "small", color: C.red });
-    f.text("d-hi", money(quote.high, false), 72, 0, { font: "small", color: C.green, align: "top_right" });
+    f.text("d-hi", money(quote.high, false), 71, 0, { font: "small", color: C.green, align: "top_right" });
     const span = quote.high - quote.low || 1;
     const pos = LEFT + Math.round(((quote.price - quote.low) / span) * (room - 1));
     f.rect("d-bar", LEFT, 9, room, 1, { fill: "#FFFFFF50" });
     f.rect("d-pos", Math.max(LEFT, Math.min(71, pos)), 8, 1, 3, { fill: C.white });
     const sessColor = quote.session === "open" ? C.green : quote.session === "closed" ? C.dim : C.amber;
     f.text("d-sess", SESSION_TEXT[quote.session], LEFT, 16, { font: "tiny", color: sessColor, align: "bottom_left" });
-    f.text("d-day", pct(quote.dayChange), 72, 16, { font: "tiny", color: quote.dayChange >= 0 ? C.green : C.red, align: "bottom_right" });
+    f.text("d-day", pct(quote.dayChange), 71, 16, { font: "tiny", color: quote.dayChange >= 0 ? C.green : C.red, align: "bottom_right" });
     return;
   }
 
-  // Price: never truncated — drop the $ or shrink the font if needed.
-  const full = money(quote.price), bare = money(quote.price, false);
-  const pick = ([[full, "normal"], [bare, "normal"], [bare, "small"]] as const).find(([t, font]) => width(t, font) <= room) ?? [bare, "small" as const];
-  f.text("price", pick[0], 72, pick[1] === "normal" ? 0 : 1, { font: pick[1], color: C.white, align: "top_right" });
-
-  // Change and sparkline share the bottom line.
-  const change = rangeFlash ? RANGE_LABEL[range] : pct(quote.change);
-  f.text("change", change, LEFT, 8, { font: "small", color: rangeFlash ? ORANGE : up ? C.green : C.red });
-  const sparkX = LEFT + Math.max(width(pct(quote.change), "small"), width("5D", "small")) + 2;
-  const sparkW = 72 - sparkX;
-  if (sparkW >= 8) {
-    const s = sparkline(quote.spark, sparkW, 5, up ? "#34C759" : "#FF3B30", up ? "#0B3D18" : "#4A1210");
-    f.xpm("spark", s.toXpm(), sparkX, 10);
-  }
+  f.text("range", RANGE_LABEL[range], LEFT, LABEL_Y, { font: "small", color: rangeFlash ? C.white : GLOW.label });
+  const fresh = shown === range;
+  f.text("change", fresh ? pct(quote.change) : "...", 71, LABEL_Y, { font: "small", color: !fresh ? C.dim : quote.change >= 0 ? C.green : "#FF6A5EFF", align: "top_right" });
+  f.text("price", pick![0], LEFT, pick![1] === "small" ? 7 : VALUE_Y, { font: pick![1], color: C.white });
   // Session dot: breathes green while the market is open, amber pre/after hours, off when closed.
   // It's a looping .anim (design/make-pulse.mjs) that the firmware plays by itself: no requests per pulse.
   if (quote.session !== "closed") {
     const pulse = quote.session === "open" ? "animations/pulse_green_1x1.anim" : "animations/pulse_amber_1x1.anim";
-    f.put({ id: "live", type: "animation", path: pulse, loop: true, x: LEFT - 2, y: 0 } as unknown as Parameters<Frame["put"]>[0]);
+    f.put({ id: "live", type: "animation", path: pulse, loop: true, x: 1, y: 1 } as unknown as Parameters<Frame["put"]>[0]);
   }
 }
 
@@ -121,9 +122,11 @@ function main(): void {
   async function refresh(): Promise<void> {
     const gen = ++generation;
     try {
-      const q = await fetchQuote(symbol, range);
+      const asked = range;
+      const q = await fetchQuote(symbol, asked);
       if (app.stopped || gen !== generation) return;
       quote = q;
+      shown = asked;
       error = "";
       let led: string | undefined;
       if (alertPercent > 0 && Math.abs(q.dayChange) >= alertPercent && !alerted) {
@@ -137,8 +140,9 @@ function main(): void {
       schedule(q.session === "closed" ? 15 * 60_000 : 60_000);
     } catch (err) {
       if (app.stopped || gen !== generation) return;
-      error = err instanceof Error ? err.message : String(err);
-      console.error(`${APP}: ${error}`);
+      const text = err instanceof Error ? err.message : String(err);
+      error = /unreachable|fetch failed|network|socket/i.test(text) ? "Offline, retrying" : text;
+      console.error(`${APP}: ${text}`);
       screen.paint();
       schedule(2 * 60_000);
     }

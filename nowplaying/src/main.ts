@@ -1,11 +1,9 @@
 // Now Playing: the track you're scrobbling right now (ListenBrainz or Last.fm).
 //
-//   playing                                 idle
-//   ┌──────────────────────────────┐        ┌──────────────────────────────┐
-//   │ ▌▐▌  Song Title (marquee)    │        │ ▁▁▁  Song Title   (dimmed)   │
-//   │ ▌▐▌▐ Artist                  │        │      last played 12m ago     │
-//   │ -  -  -  <- view dots        │        └──────────────────────────────┘
-//   └──────────────────────────────┘
+//   Song Title (marquee)
+//   Artist
+//
+// The whole screen is the equalizer, behind the text. Nothing playing: grey, and when the last song was.
 //
 // Encoder: title / artist / album view · OK: big-text mode (also stops the equalizer)
 // Start: refresh now · Back: quit.
@@ -17,13 +15,15 @@ import type { Frame } from "@shared/frame";
 import { HttpError, poll } from "@shared/net";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
 import { Setup } from "@shared/setup";
+import { backdrop, GREY, tint, toast as drawToast, TROUBLE } from "@shared/look";
 import { C, loading } from "@shared/ui";
 import { width } from "@shared/text";
 import { lastfmRecent, lbLastListen, lbPlayingNow, SourceError, type Track } from "./sources.ts";
 
 const APP = manifest.id;
 const DEFAULTS = { source: "listenbrainz", username: "", lastfm_api_key: "", poll_seconds: 15 };
-const EQ_MS = 250; // ~4 fps, only while playing
+const EQ_MS = 300; // ~3 fps, only while playing
+const BARS = 12;
 const VIEWS = ["title", "artist", "album"] as const;
 
 // ---------------------------------------------------------------- state
@@ -36,7 +36,7 @@ let setup: Setup | null = null;
 let errorText = "";
 let view = 0;
 let big = false;
-let eq = [3, 7, 5];
+let eq = new Array<number>(BARS).fill(3);
 let eqPhase = 0;
 let toast = "";
 
@@ -48,10 +48,10 @@ function ago(at: number): string {
   return `${Math.round(s / 86400)}d ago`;
 }
 
-/** "last played 12m ago", or "played 12m ago" when that doesn't fit the 61 px line. */
+/** "last played 12m ago", or "played 12m ago" when that doesn't fit the line. */
 function lastPlayed(at: number): string {
   const long = `last played ${ago(at)}`;
-  return width(long, "small") <= 61 ? long : `played ${ago(at)}`;
+  return width(long, "small") <= 67 ? long : `played ${ago(at)}`;
 }
 
 /** Primary and secondary text for the current view. */
@@ -63,41 +63,34 @@ function texts(t: Track): [string, string] {
 }
 
 // ---------------------------------------------------------------- drawing
-function drawEq(f: Frame, playing: boolean): void {
-  for (let i = 0; i < 3; i++) {
-    const h = playing ? eq[i]! : 2;
-    f.rect(`eq${i}`, i * 3, 14 - h, 2, h, playing ? { fill: "#FFE08AFF", fill2: `${accent}FF`, gradient: "v" } : { fill: "#FFFFFF40" });
-    f.rect(`vd${i}`, i * 3, 15, 2, 1, { fill: i === view ? (playing ? `${accent}FF` : C.dim) : "#FFFFFF28" });
-  }
-}
-
 function draw(f: Frame): void {
   if (setup) { setup.draw(f); return; }
   if (!track) {
     if (status === "loading") { loading(f, source === "lastfm" ? "Asking Last.fm..." : "Asking ListenBrainz..."); return; }
-    f.xpm("note", NOTE(status === "error" ? "#FF9F0A" : "#6E6E73"), 0, 4);
-    f.text("l1", user, 11, 0, { font: "small", color: C.dim, width: 61, scroll: 600 });
-    f.text("l2", status === "error" ? errorText : "No listens yet", 11, 8, { font: "small", color: status === "error" ? C.amber : C.dim, width: 61, scroll: 900 });
+    const bad = status === "error";
+    backdrop(f, { tint: bad ? TROUBLE : GREY });
+    f.xpm("note", NOTE(bad ? "#FF9F0A" : "#8A8A8F"), 2, 4);
+    f.text("l1", user, 13, 0, { font: "small", color: C.dim, width: 58, scroll: 600 });
+    f.text("l2", bad ? errorText : "No listens yet", 13, 8, { font: "small", color: bad ? C.amber : C.white, width: 58, scroll: 900 });
     return;
   }
 
   const t = track;
   const [primary, secondary] = texts(t);
   const playing = t.playing;
+  const look = playing ? tint(accent) : GREY;
+  backdrop(f, { tint: look }, big ? undefined : { index: view, count: VIEWS.length, color: status === "error" ? "#FFB000" : undefined });
   if (big) {
     // One line in the large font, full width: readable from across the room. No animation.
     f.text("big", primary, 0, 1, { font: "large", color: playing ? C.white : "#FFFFFF90", width: 72, scroll: 1200, scrollStartDelay: 1500, scrollRepeatDelay: 2500 });
+    if (status === "error") f.rect("stale", 71, 0, 1, 1, { fill: C.amber });
   } else {
-    drawEq(f, playing);
-    f.text("l1", primary, 11, -1, { font: "normal", color: playing ? C.white : "#FFFFFF80", width: 61, scroll: 900, scrollStartDelay: 2000, scrollRepeatDelay: 2500 });
-    if (playing) f.text("l2", secondary, 11, 8, { font: "small", color: `${accent}FF`, width: 61, scroll: 900, scrollStartDelay: 2500, scrollRepeatDelay: 2500 });
-    else f.text("l2", t.at ? lastPlayed(t.at) : "not playing", 11, 8, { font: "small", color: "#FF9F0AA0", width: 61, scroll: 600 });
+    for (let i = 0; playing && i < BARS; i++) f.rect(`eq${i}`, i * 6, 16 - eq[i]!, i === BARS - 1 ? 4 : 5, eq[i]!, { fill: `${look.fill[2]!}FF` });
+    f.text("l1", primary, 2, -1, { font: "normal", color: playing ? C.white : "#FFFFFFB0", width: 68, scroll: 900, scrollStartDelay: 2000, scrollRepeatDelay: 2500, z: 1 });
+    if (playing) f.text("l2", secondary, 2, 8, { font: "small", color: look.label, width: 68, scroll: 900, scrollStartDelay: 2500, scrollRepeatDelay: 2500, z: 1 });
+    else f.text("l2", t.at ? lastPlayed(t.at) : "not playing", 2, 8, { font: "small", color: look.label, width: 68, scroll: 600, z: 1 });
   }
-  if (status === "error") f.rect("stale", big ? 71 : 9, 0, 1, 1, { fill: C.amber });
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E8", z: 10 });
-    f.text("toast", toast, 36, 8, { font: "small", color: C.white, align: "center", z: 11 });
-  }
+  drawToast(f, toast);
 }
 
 /** An 8x8 note in `color`, for empty screens. */
@@ -118,7 +111,7 @@ function reset(): void {
   errorText = "";
   view = 0;
   big = false;
-  eq = [3, 7, 5];
+  eq = new Array<number>(BARS).fill(3);
   eqPhase = 0;
   toast = "";
 }
@@ -141,13 +134,13 @@ function main(): void {
     screen.paint();
   };
 
-  /** Bar heights: three phase-shifted waves plus a little noise, eased toward the target. */
+  /** Bar heights: phase-shifted waves plus a little noise, eased toward the target. */
   const stepEq = () => {
     eqPhase++;
-    for (let i = 0; i < 3; i++) {
-      const wave = Math.sin(eqPhase * (0.9 + i * 0.37) + i * 2.1) * 0.5 + 0.5;
-      const target = 2 + Math.round(wave * 8 + Math.random() * 3);
-      eq[i] = Math.max(1, Math.min(12, Math.round((eq[i]! + target * 2) / 3)));
+    for (let i = 0; i < BARS; i++) {
+      const wave = Math.sin(eqPhase * (0.9 + (i % 5) * 0.23) + i * 2.1) * 0.5 + 0.5;
+      const target = 2 + Math.round(wave * 9 + Math.random() * 3);
+      eq[i] = Math.max(1, Math.min(14, Math.round((eq[i]! + target * 2) / 3)));
     }
     screen.paint();
   };

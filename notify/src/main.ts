@@ -1,10 +1,10 @@
 // Notify: ntfy push messages on the BUSY Bar.
 //
-//   idle                                    message
-//   ┌──────────────────────────────┐        ┌──────────────────────────────┐
-//   │ (bell) my-topic              │        │ (icon) Deploy done       2m  │
-//   │        No new messages       │        │ main@3f2a1c is live on pr... │ <- firmware marquee
-//   └──────────────────────────────┘        └──────────────────────────────┘
+//   idle                       message
+//   (bell) my-topic            (icon) Deploy done       2m
+//          No new messages     main@3f2a1c is live on pr...   <- firmware marquee
+//
+// The background is the message's priority: blue, amber for high, red for urgent, grey once read.
 //
 // Encoder: browse history (newest first) · OK: mark read / dismiss · long OK: mark all read
 // Start: send "seen" acknowledgement to <topic>-ack (on idle: check now) · Back: quit.
@@ -16,6 +16,7 @@ import type { Frame } from "@shared/frame";
 import { HttpError, poll } from "@shared/net";
 import { loadSettings, watchSettings, bool, num, str } from "@shared/settings";
 import { playAudio } from "@shared/device";
+import { backdrop, GREY, tint, toast as drawToast, TROUBLE } from "@shared/look";
 import { width } from "@shared/text";
 import { C, loading } from "@shared/ui";
 import { iconFor } from "./icons.ts";
@@ -32,6 +33,7 @@ const PRIO_TEXT = ["", "#8E8E93FF", "#7FD8FFFF", "#FFFFFFFF", "#FFB000FF", "#FF4
 const PRIO_LED = ["", "", "#40C8FFFF", "#0A84FFFF", "#FFB000FF", "#FF0000FF"];
 /** Tiny green tick shown on line 1 once a message was acknowledged. */
 const ACK_TICK = "! XPM2\n5 5 2 1\n. c none\n# c #30D158\n....#\n...##\n#.##.\n###..\n.#...\n";
+const PRIO_TINT = [GREY, GREY, tint("#40C8FF"), tint("#0A84FF"), tint("#FFB000"), tint("#FF2A20")];
 const PRIO_BELL = ["", "#8E8E93", "#7FD8FF", "#FFFFFF", "#FFB000", "#FF453A"];
 
 // ---------------------------------------------------------------- state
@@ -63,34 +65,36 @@ function host(): string {
 // ---------------------------------------------------------------- drawing
 function drawIdle(f: Frame): void {
   const unread = unreadCount();
-  f.xpm("icon", iconFor([], errorText ? "#FFB000" : "#5A5A5E"), 0, 5);
+  backdrop(f, { tint: errorText ? TROUBLE : tint("#0A84FF") });
+  f.xpm("icon", iconFor([], errorText ? "#FFB000" : "#5FA8F0"), 1, 5);
   const where = autoTopic ? `${host()}/${cfg.topic}` : cfg.topic;
-  f.text("l1", where, 10, 0, { font: "small", color: C.cyan, width: 62, scroll: 720, scrollStartDelay: 2000, scrollRepeatDelay: 2500 });
-  let line2: string, color: string = C.dim;
+  f.text("l1", where, 11, 0, { font: "small", color: C.cyan, width: 61, scroll: 720, scrollStartDelay: 2000, scrollRepeatDelay: 2500 });
+  let line2: string, color: string = "#FFFFFFB0";
   if (errorText) { line2 = errorText; color = C.amber; }
   else if (unread > 0) { line2 = `${unread} unread - turn`; color = C.white; }
   else if (autoTopic && history.length === 0) line2 = "Send a message here";
   else line2 = "No new messages";
-  f.text("l2", line2, 10, 8, { font: "small", color, width: 62, scroll: 720 });
+  f.text("l2", line2, 11, 8, { font: "small", color, width: 61, scroll: 720 });
 }
 
 function drawMessage(f: Frame, m: Msg): void {
   const p = m.priority;
-  f.xpm("icon", iconFor(m.tags, PRIO_BELL[p]!), 0, 1);
+  backdrop(f, { tint: m.read ? GREY : PRIO_TINT[p]! });
+  f.xpm("icon", iconFor(m.tags, PRIO_BELL[p]!), 1, 1);
 
   // Right of line 1: an amber dot while unread, the age once read.
   let rightW = 5;
   if (m.read) {
     const a = age(m.time);
     rightW = width(a, "small");
-    f.text("age", a, 72, 0, { font: "small", color: "#FFFFFF70", align: "top_right" });
-  } else f.rect("unread", 68, 2, 4, 4, { fill: C.amber, radius: 1 });
-  if (m.acked) { f.xpm("acked", ACK_TICK, 72 - rightW - 6, 2); rightW += 6; }
+    f.text("age", a, 71, 0, { font: "small", color: "#FFFFFF70", align: "top_right" });
+  } else f.rect("unread", 67, 2, 4, 4, { fill: C.amber, radius: 1 });
+  if (m.acked) { f.xpm("acked", ACK_TICK, 71 - rightW - 6, 2); rightW += 6; }
 
   const title = m.title || cfg.topic;
-  f.text("l1", title, 9, 0, { font: "small", color: m.title ? PRIO_TEXT[p]! : C.dim, width: 72 - 9 - rightW - 2, scroll: 600, scrollStartDelay: 2500 });
-  f.text("l2", m.message, 0, 8, { font: "small", color: m.read ? "#FFFFFFC0" : C.white, width: 72, scroll: 900, scrollStartDelay: 1800, scrollRepeatDelay: 2500 });
-  if (errorText) f.rect("stale", 8, 0, 1, 1, { fill: C.amber });
+  f.text("l1", title, 10, 0, { font: "small", color: m.title ? PRIO_TEXT[p]! : C.dim, width: 71 - 10 - rightW - 2, scroll: 600, scrollStartDelay: 2500 });
+  f.text("l2", m.message, 1, 8, { font: "small", color: m.read ? "#FFFFFFC0" : C.white, width: 70, scroll: 900, scrollStartDelay: 1800, scrollRepeatDelay: 2500 });
+  if (errorText) f.rect("stale", 9, 0, 1, 1, { fill: C.amber });
 }
 
 function draw(f: Frame): void {
@@ -98,10 +102,7 @@ function draw(f: Frame): void {
   if (view >= 0 && history[view]) drawMessage(f, history[view]!);
   else drawIdle(f);
   if (flashOn) f.rect("flash", 0, 0, 72, 16, { border: flashColor, borderWidth: 1, z: 5 });
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E8", z: 10 });
-    f.text("toast", toast, 36, 8, { font: "small", color: toastColor, align: "center", z: 11 });
-  }
+  drawToast(f, toast, toastColor);
 }
 
 // ---------------------------------------------------------------- app

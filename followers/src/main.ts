@@ -1,7 +1,9 @@
 // Follower Count: up to four social/creator counters with today's change and milestone parties.
 //
-//   [logo]  330,088       <- the count: full with separators when it fits, else 330K
-//           torvalds  +12 <- whose count, and the change since the day's first reading
+//   [logo]  torvalds  +12 <- whose count, and the change since the day's first reading
+//           330,088       <- the count: full with separators when it fits, else 330K
+//
+// The background is the network's colour, and the count's own graph once there are a few hours of it.
 //
 // Encoder: previous/next counter - OK: pause/resume auto-rotate - Start: refresh now - Back: quit.
 
@@ -14,13 +16,14 @@ import { playAudio } from "@shared/device";
 import { poll } from "@shared/net";
 import { loadSettings, watchSettings, bool, num, str } from "@shared/settings";
 import { Setup } from "@shared/setup";
+import { backdrop, LABEL_Y, spread, tint, toast as drawToast, VALUE_Y, type Page } from "@shared/look";
 import { compact, width } from "@shared/text";
 import { C, loading } from "@shared/ui";
 import { registerFontMaps } from "@busy-app/busy-lib";
 import { bold, condensed, normal, small } from "@busy-app/busy-lib/fonts";
 import { fetchCount, parseAccount, type Counter, type Keys } from "./sources.ts";
 import { logo } from "./logos.ts";
-import { record } from "./store.ts";
+import { record, trend } from "./store.ts";
 
 registerFontMaps(bold);
 registerFontMaps(condensed);
@@ -40,9 +43,9 @@ const DEFAULTS = {
   celebrate: true,
 };
 
-/** Brand-ish colour per source for the LED during a celebration. */
+/** Brand-ish colour per source, for the background and the LED during a celebration. */
 const LED: Record<Counter["kind"], string> = {
-  github: "#FFFFFFFF", repo: "#FFC400FF", bsky: "#1185FEFF", mastodon: "#6364FFFF", youtube: "#FF1A1AFF", npm: "#CB3837FF", codeberg: "#2185D0FF",
+  github: "#FFFFFFFF", repo: "#FFB400FF", bsky: "#1185FEFF", mastodon: "#6364FFFF", youtube: "#FF1A1AFF", npm: "#CB3837FF", codeberg: "#2185D0FF",
 };
 
 const CONFETTI = ["#FF3B30", "#FFB000", "#34C759", "#64D2FF", "#FF375F", "#BF5AF2", "#FFFFFF"];
@@ -84,11 +87,12 @@ function centered(f: Frame, id: string, text: string, y: number, color: string, 
 
 function drawParty(f: Frame): void {
   const p = party!;
-  f.xpm("logo", logo(p.counter.kind), 0, 3);
+  backdrop(f, { tint: tint(LED[p.counter.kind]) });
+  f.xpm("logo", logo(p.counter.kind), 2, 3);
   const text = `${p.milestone >= 10000 ? compact(p.milestone) : grouped(p.milestone)}!`;
   const font: DeviceFont = width(text, "bold") <= 58 ? "bold" : "normal";
   f.text("party-n", text, 41, -1, { font, color: p.frame % 4 < 2 ? C.amber : C.white, align: "top_mid" });
-  centered(f, "party-l", `${p.counter.label} ${p.counter.unit}`, 8, C.cyan, 12, 60);
+  centered(f, "party-l", `${p.counter.label} ${p.counter.unit}`, 8, C.white, 14, 58);
   p.bits.forEach((b, i) => f.rect(`cf${i}`, b.x, Math.floor(b.y), b.w, 1, { fill: b.c + "FF", z: 5 }));
 }
 
@@ -98,32 +102,28 @@ function draw(f: Frame): void {
   if (counters.length === 0) { loading(f, "Counting..."); return; }
   const c = counters[index]!;
   if (!started && c.value === null && !c.error) { loading(f, "Counting..."); return; }
-  const dots = counters.length > 1;
-  const right = dots ? 69 : 72;
-  f.xpm("logo", logo(c.kind), 0, 3);
+  const t = tint(LED[c.kind]);
+  const page: Page | undefined = counters.length > 1 ? { index, count: counters.length, color: paused ? "#FFB000" : undefined } : undefined;
+  const right = page ? 69 : 71;
+  const X = 15;
+  const room = right - X;
   if (c.value === null) {
-    centered(f, "err", c.error || "Loading...", 0, c.error ? C.amber : C.dim, 12, right - 12);
-    f.text("label", c.label, 12, 8, { font: "small", color: C.dim, width: right - 12, scroll: 900 });
+    backdrop(f, { tint: t }, page);
+    f.text("label", c.label, X, LABEL_Y, { font: "small", color: t.label, width: room, scroll: 900 });
+    f.text("err", c.error || "Loading...", X, 7, { font: "small", color: c.error ? C.amber : C.dim, width: room, scroll: 900 });
   } else {
-    const fit = fitCount(c.value, right - 12);
-    f.text("count", fit.text, 12, fit.font === "small" ? 0 : -1, { font: fit.font, color: C.white });
+    const fit = fitCount(c.value, room);
+    backdrop(f, { tint: t, graph: spread(trend(c.key), 72), quiet: [[0, X + width(fit.text, fit.font) + 1]] }, page);
+    f.text("count", fit.text, X, fit.font === "small" ? 7 : VALUE_Y, { font: fit.font, color: C.white });
     const d = deltas[c.key] ?? 0;
-    const dt = deltaText(d);
-    const dw = width(dt, "small");
-    f.text("delta", dt, right, 8, { font: "small", color: d > 0 ? C.green : d < 0 ? C.red : C.faint, align: "top_right" });
-    f.text("label", c.label, 12, 8, { font: "small", color: C.dim, width: right - 12 - dw - 3, scroll: 600, scrollStartDelay: 2500 });
-    if (c.error) f.rect("stale", 11, 15, 1, 1, { fill: C.amber });
+    const dt = d ? deltaText(d) : "";
+    const dw = dt ? width(dt, "small") + 3 : 0;
+    f.text("delta", dt, right, LABEL_Y, { font: "small", color: d > 0 ? C.green : C.red, align: "top_right" });
+    f.text("label", c.label, X, LABEL_Y, { font: "small", color: t.label, width: room - dw, scroll: 600, scrollStartDelay: 2500 });
+    if (c.error) f.rect("stale", 0, 15, 2, 1, { fill: C.amber });
   }
-  if (dots) {
-    for (let i = 0; i < counters.length; i++) {
-      f.rect(`dot${i}`, 71, 1 + i * 3, 1, 2, { fill: i === index ? (paused ? C.amber : C.white) : C.faint });
-    }
-  }
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000FF", z: 10 });
-    if (width(toast, "small") <= 72) f.text("toast", toast, 36, 4, { font: "small", color: C.white, align: "top_mid", z: 11 });
-    else f.text("toast", toast, 0, 4, { font: "small", color: C.amber, width: 72, scroll: 1500, scrollStartDelay: 300, z: 11 });
-  }
+  f.xpm("logo", logo(c.kind), 2, 3);
+  drawToast(f, toast);
 }
 
 /** Back to a fresh start: main() runs again when the settings change. */

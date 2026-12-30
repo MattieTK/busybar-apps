@@ -47,6 +47,20 @@ function session(p: { pre: Period; regular: Period; post: Period } | undefined, 
   return "closed";
 }
 
+/** Yesterday's close per symbol. Only the 1-day chart has it: for longer ranges Yahoo gives the close before the range. */
+const closeBefore: Record<string, { day: number; price: number }> = {};
+const dayOf = (unix: number): number => Math.floor(unix / 86400);
+
+async function previousClose(symbol: string, day: number): Promise<number> {
+  const known = closeBefore[symbol];
+  if (known && known.day === day) return known.price;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}${qs({ range: "1d", interval: "1d" })}`;
+  const m = (await getJson<Chart>(url, { "User-Agent": "Mozilla/5.0 (BUSY Bar NET Cloud)" })).chart.result?.[0]?.meta;
+  const price = m?.previousClose ?? m?.chartPreviousClose ?? 0;
+  if (price) closeBefore[symbol] = { day, price };
+  return price;
+}
+
 export async function fetchQuote(symbol: string, range: Range): Promise<Quote> {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}${qs({ range, interval: INTERVAL[range] })}`;
   const data = await getJson<Chart>(url, { "User-Agent": "Mozilla/5.0 (BUSY Bar NET Cloud)" });
@@ -61,7 +75,9 @@ export async function fetchQuote(symbol: string, range: Range): Promise<Quote> {
   const spark: number[] = range === "1d" ? [prevClose] : [];
   for (let i = 0; i < closes.length; i += step) spark.push(closes[i]!);
   spark.push(m.regularMarketPrice);
-  const dayPrev = m.previousClose ?? prevClose;
+  const day = dayOf(m.regularMarketTime);
+  if (range === "1d") closeBefore[symbol] = { day, price: prevClose };
+  const dayPrev = range === "1d" ? prevClose : m.previousClose ?? await previousClose(symbol, day).catch(() => 0);
   return {
     symbol: m.symbol,
     price: m.regularMarketPrice,

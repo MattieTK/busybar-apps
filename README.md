@@ -80,13 +80,12 @@ These are documented in [kit/README.md](kit/README.md). The kit handles them for
 - JS runtime: no `URLSearchParams`, `TextEncoder`, `atob`/`btoa` or `Intl`; `AbortController` is a stub; fetch
   bodies are parsed into the app heap (128 KiB default) with a 5 s inactivity timeout. `res.arrayBuffer()`
   keeps the bytes outside that heap (Transit uses it for busy stops), but slows down with size: 200 KB takes 2 s. Don't use
-  `res.body.getReader()`: up to firmware 1.6.2 the bar can crash when it cleans up a finished reader (Speed
-  Test needs one, and keeps it referenced)
+  `res.body.getReader()`: up to firmware 1.6.2 the bar can crash when it cleans up a finished reader
   ([#1229](https://github.com/busy-app/busybar-firmware/issues/1229)).
 - Plain HTTP downloads fail with "socket error" about one time in four on firmware 1.6.2; HTTPS didn't in 14 tries.
 - Running out of heap takes down every JS app, not just yours, until the bar is restarted. The emulator doesn't
   enforce the heap size; BUSY's own desktop emulator does, and logs each app's peak when it closes. Check anything
-  that holds big strings there first. Peaks on 2026-12-30 were 54-125 KB, and 146 of 256 KB for Speed Test.
+  that holds big strings there first. Peaks on 2026-12-30 were 58-128 KB.
 - The build's font-maps plugin only bundles metrics for `font: "<literal>"` occurrences in `src/`, so computed
   fonts must be registered with `registerFontMaps()`.
 

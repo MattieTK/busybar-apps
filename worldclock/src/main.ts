@@ -1,13 +1,11 @@
 // World Clock: your team's cities at a glance, with day/night and working hours.
 //
-//   single   ┌─────────────────────────────────────┐
-//            │ ☀ Tokyo              22:45         •│
-//            │   Tue +1                           ·│
-//            │ ▂▂▂▂▂▂▂▂ 24 h timeline: night / day / work hours, now ▌  │
-//            └─────────────────────────────────────┘
-//   pair     ☀ London        14:05  /  ☾ Tokyo  +1 23:05
+//   single   Tokyo            22:45      over a 24 h line: night / day / work hours, now
+//   pair     London   | Tokyo  +1        each half has its city's sky: day, dusk or stars
+//            14:05    | 23:05
 //   grid     SFO 06:05  NYC 09:05  /  LON 14:05  TYO 23:05
 //
+// The time is green in working hours and dimmed while people sleep.
 // No Intl on the device: offsets and DST rules are computed in src/zones.ts. Repaints on the minute.
 //
 // Encoder: next/previous city (or pair) · OK: single / pair / grid · Start: local times <-> UTC offsets
@@ -17,17 +15,19 @@ import manifest from "./appmeta/manifest.json";
 import { Lifecycle } from "@shared/lifecycle";
 import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
+import { backdrop, GREY, LABEL_Y, toast as drawToast, TROUBLE, VALUE_Y, type Page, type Tint } from "@shared/look";
 import { Pixels } from "@shared/pixels";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
 import { width, pad2 } from "@shared/text";
 import { C } from "@shared/ui";
 import { registerFontMaps } from "@busy-app/busy-lib";
-import { small, extra_large, large } from "@busy-app/busy-lib/fonts";
+import { bold, small, extra_large, large } from "@busy-app/busy-lib/fonts";
 import {
   CITIES, dayDelta, dayPart, deviceTime, formatOffset, localTime, sunElevation,
   type City, type DayPart, type LocalTime,
 } from "./zones.ts";
 
+registerFontMaps(bold);
 registerFontMaps(small);
 registerFontMaps(extra_large);
 registerFontMaps(large);
@@ -55,9 +55,9 @@ const COL = {
   day: "#FFC21AFF",
   twilight: "#FF7A1AFF",
   night: "#8FB4FFFF",
-  work: "#30D158FF",
+  work: "#7DFFA0FF",
   awake: "#FFFFFFFF",
-  asleep: "#8FA0C8FF",
+  asleep: "#A9B8E8FF",
   marker: "#FF4FA3FF",
 };
 
@@ -115,111 +115,114 @@ const ICONS: Record<Exclude<DayPart, "none"> | "globe", { rows: string[]; colors
   night: { rows: [".##..", "##..*", "##...", "##...", ".##.."], colors: { "#": "#BFD4FF", "*": "#5A6E99" } },
   globe: { rows: [".###.", "#.#.#", "#####", "#.#.#", ".###."], colors: { "#": "#3D8BFF" } },
 };
-const iconCache: Record<string, string> = {};
-function icon(part: DayPart): string {
-  const key = part === "none" ? "globe" : part;
-  if (!iconCache[key]) {
-    const art = ICONS[key];
-    const p = new Pixels(5, 5);
-    p.sprite(0, 0, art.rows, art.colors);
-    iconCache[key] = p.toXpm();
-  }
-  return iconCache[key]!;
+/** The sky over a city, from the top of the screen down. */
+const SKY: Record<DayPart, Tint> = {
+  day: { ...GREY, label: "#CFE8FFFF", back: ["#0C3A70", "#124A88", "#19599C", "#2168AE"] },
+  twilight: { ...GREY, label: "#FFD9B0FF", back: ["#241344", "#4A1D4C", "#7C3140", "#A34E28"] },
+  night: { ...GREY, label: "#B9C8FFFF", back: ["#04061A", "#070A24", "#0A0F30", "#0D143C"] },
+  none: { ...GREY, label: "#64D2FFFF", back: ["#06141A", "#081A22", "#0A202A", "#0C2632"] },
+};
+const STARS: Array<[number, number]> = [[5, 9], [13, 14], [20, 8], [26, 13], [31, 2], [33, 10], [17, 1], [9, 4]];
+
+/** Stars and the sun, moon or globe for one part of the screen. */
+function heavens(p: Pixels, part: DayPart, x: number, w: number, icon?: [number, number]): void {
+  if (part === "night") for (let left = x; left < x + w; left += 36) for (const [sx, sy] of STARS) p.set(left + sx, sy, "#4A5890");
+  if (!icon) return;
+  const art = ICONS[part === "none" ? "globe" : part];
+  p.sprite(icon[0], icon[1], art.rows, art.colors);
 }
 
 /**
- * The city's day as a 72 x 2 strip (20 minutes per pixel): bottom row daylight (night / twilight /
+ * Adds the city's day to the bottom two rows (20 minutes per pixel): bottom row daylight (night / twilight /
  * day from the sun's elevation), top row working hours, and a marker for now.
  */
-function timeline(c: City, t: number, lt: LocalTime): string {
-  const p = new Pixels(72, 2);
+function timeline(p: Pixels, c: City, t: number, lt: LocalTime): void {
   const nowMin = lt.h * 60 + lt.mi;
   const midnight = t - nowMin * 60_000;
   const weekend = lt.dow === 0 || lt.dow === 6;
-  for (let x = 0; x < 72; x++) {
+  for (let x = 0; x < 71; x++) {
     const m = x * 20 + 10;
     let col: string;
     if (c.id === "utc" || c.id === "here") {
       const h = m / 60;
-      col = h >= 7.5 && h < 19 ? "#6A4C00" : h >= 6.5 && h < 20 ? "#4A1E5A" : "#0C1E5C";
+      col = h >= 7.5 && h < 19 ? "#C89A20" : h >= 6.5 && h < 20 ? "#A04A90" : "#3048A0";
     } else {
       const e = sunElevation(c.lat, c.lon, midnight + m * 60_000);
-      col = e > 4 ? "#6A4C00" : e > -6 ? "#4A1E5A" : "#0C1E5C";
+      col = e > 4 ? "#C89A20" : e > -6 ? "#A04A90" : "#3048A0";
     }
-    p.set(x, 1, col);
+    p.set(x, 15, col);
     const inWork = workStart <= workEnd ? m >= workStart && m < workEnd : m >= workStart || m < workEnd;
-    if (inWork && !weekend) p.set(x, 0, "#1E8C3C");
+    if (inWork && !weekend) p.set(x, 14, "#30B050");
   }
-  const mx = Math.min(71, Math.floor(nowMin / 20));
-  p.set(mx, 0, "#FFFFFF");
-  p.set(mx, 1, "#FFFFFF");
-  return p.toXpm();
+  const mx = Math.min(70, Math.floor(nowMin / 20));
+  p.set(mx, 14, "#FFFFFF");
+  p.set(mx, 15, "#FFFFFF");
 }
 
 // ------------------------------------------------------------------------------------ screens
-/** Full name if it fits in `room`, else the short one. */
+/** Full name if it fits in `room`, else the short one, else the code. */
 function nameFor(c: City, room: number): string {
-  return width(c.name, "small") <= room || !c.short ? c.name : c.short;
+  for (const n of [c.name, c.short]) if (n && width(n, "small") <= room) return n;
+  return c.code;
 }
 
 function drawSingle(f: Frame, c: City, t: number, here: LocalTime): void {
   const lt = timeOf(c, t);
   const { time, ampm } = clock(lt);
   const right = cities.length > 1 ? 69 : 71;
+  const part = partOf(c, t, lt);
+  const sky = SKY[part];
   const ampmW = ampm ? width(ampm, "small") + 1 : 0;
   // Biggest clock that leaves room for the name on the left.
   const fullName = width(c.name, "small");
-  const font = right - (width(time, "extra_large") + ampmW) - 3 >= Math.min(fullName, 30) ? "extra_large" : "large";
+  const font = right - (width(time, "extra_large") + ampmW) - 5 >= Math.min(fullName, 36) ? "extra_large" : "large";
   const tw = width(time, font);
   const timeX = right - ampmW;
-  f.text("time", time, timeX, font === "extra_large" ? -1 : 0, { font, color: timeColor(lt), align: "top_right" });
+  backdrop(f, { tint: sky }, { index: index % cities.length, count: cities.length }, (p) => { heavens(p, part, 0, 72, [2, 7]); timeline(p, c, t, lt); });
+  f.text("time", time, timeX, font === "extra_large" ? 0 : 1, { font, color: timeColor(lt), align: "top_right" });
   if (ampm) f.text("ampm", ampm, right, 4, { font: "small", color: C.dim, align: "top_right" });
 
-  const leftW = timeX - tw - 3;
+  const leftW = timeX - tw - 4;
   const name = nameFor(c, leftW);
-  f.text("name", name, 1, -1, { font: "small", color: C.white, width: leftW, ...(width(name, "small") > leftW ? { scroll: 600 } : {}) });
+  f.text("name", name, 2, -1, { font: "small", color: sky.label, width: leftW, ...(width(name, "small") > leftW ? { scroll: 600 } : {}) });
 
-  f.xpm("icon", icon(partOf(c, t, lt)), 1, 7);
   if (showOffsets) {
-    f.text("info", `UTC${formatOffset(lt.offset)}`, 8, 5, { font: "small", color: C.cyan, width: leftW - 7 });
+    f.text("info", `UTC${formatOffset(lt.offset)}`, 9, 5, { font: "small", color: C.cyan, width: leftW - 7 });
   } else {
     const info = DOW[lt.dow]!;
-    f.text("info", info, 8, 5, { font: "small", color: C.dim });
+    f.text("info", info, 9, 5, { font: "small", color: C.dim });
     const mark = dayMark(dayDelta(lt, here));
-    if (mark) f.text("mark", mark, 8 + width(info, "small") + 3, 5, { font: "small", color: C.amber });
-  }
-  f.xpm("timeline", timeline(c, t, lt), 0, 14);
-
-  if (cities.length > 1) {
-    for (let i = 0; i < cities.length; i++) f.rect(`dot-${i}`, 71, 1 + i * 2, 1, 1, { fill: i === index ? C.white : C.faint });
+    if (mark && 9 + width(info, "small") + 3 + width(mark, "small") <= leftW + 2) f.text("mark", mark, 9 + width(info, "small") + 3, 5, { font: "small", color: C.amber });
   }
 }
 
-/** One row of the pair view: icon, name, day marker, time. */
-function pairRow(f: Frame, row: number, c: City, t: number, here: LocalTime): void {
-  const y = row * 8;
-  const lt = timeOf(c, t);
-  f.xpm(`p${row}-icon`, icon(partOf(c, t, lt)), 1, y + 2);
-  let value: string, valueColor: string;
-  if (showOffsets) {
-    value = c.id === "here" ? `UTC${formatOffset(lt.offset)}` : formatOffset(lt.offset);
-    valueColor = C.cyan;
-  } else {
+/** Two cities, one per half: name over time, each under its own sky. */
+function drawPair(f: Frame, pair: [City, City], t: number, here: LocalTime, page: Page): void {
+  const part = pair.map((c) => partOf(c, t, timeOf(c, t)));
+  const X = [2, 38];
+  const icons = [false, false];
+  pair.forEach((c, i) => {
+    const x = X[i]!, end = i ? 70 : 35;
+    const lt = timeOf(c, t);
+    const sky = SKY[part[i]!];
+    const mark = dayMark(dayDelta(lt, here));
+    // Top right: the day difference, else a sun or moon where it fits.
+    const markW = mark ? width(mark, "small") + 2 : 0;
+    const name = nameFor(c, end - x - markW);
+    if (mark) f.text(`p${i}-mark`, mark, end, LABEL_Y, { font: "small", color: "#FFC84AFF", align: "top_right" });
+    else icons[i] = width(name, "small") + 7 <= end - x;
+    f.text(`p${i}-name`, name, x, LABEL_Y, { font: "small", color: sky.label });
+    if (showOffsets) { f.text(`p${i}-time`, formatOffset(lt.offset), x, VALUE_Y, { font: "bold", color: C.white }); return; }
     const { time, ampm } = clock(lt);
-    value = time + (ampm ? ampm[0] : "");
-    valueColor = timeColor(lt);
-  }
-  const vw = width(value, "small");
-  f.text(`p${row}-time`, value, 71, y, { font: "small", color: valueColor, align: "top_right" });
-  const mark = showOffsets ? "" : dayMark(dayDelta(lt, here));
-  let nameRoom = 71 - vw - 3 - 7;
-  if (mark) {
-    const mw = width(mark, "small");
-    f.text(`p${row}-mark`, mark, 71 - vw - 2, y, { font: "small", color: C.amber, align: "top_right" });
-    nameRoom -= mw + 2;
-  }
-  const name = nameFor(c, nameRoom);
-  f.text(`p${row}-name`, name, 7, y, { font: "small", color: C.white, width: nameRoom, ...(width(name, "small") > nameRoom ? { scroll: 600 } : {}) });
+    f.text(`p${i}-time`, time, x, VALUE_Y, { font: "bold", color: timeColor(lt) });
+    // Without room for it, the sky still tells morning from evening.
+    const after = x + width(time, "bold") + 2;
+    if (ampm && after + width(ampm[0]!, "small") <= end) f.text(`p${i}-ampm`, ampm[0]!, after, 8, { font: "small", color: sky.label });
+  });
+  backdrop(f, [{ tint: SKY[part[0]!] }, { tint: SKY[part[1]!] }], page, (p) => {
+    heavens(p, part[0]!, 0, 36, icons[0] ? [30, 1] : undefined);
+    heavens(p, part[1]!, 36, 35, icons[1] ? [65, 1] : undefined);
+  });
 }
 
 /** One cell of the 2x2 grid: code coloured by daylight, time coloured by working hours. */
@@ -228,7 +231,7 @@ function gridCell(f: Frame, slot: number, c: City, t: number, here: LocalTime): 
   const y = slot < 2 ? 0 : 8;
   const lt = timeOf(c, t);
   const part = partOf(c, t, lt);
-  const codeColor = part === "day" ? COL.day : part === "twilight" ? COL.twilight : part === "night" ? COL.night : C.cyan;
+  const codeColor = part === "day" ? "#FFE08AFF" : part === "twilight" ? COL.twilight : part === "night" ? COL.night : C.cyan;
   f.text(`g${slot}-code`, c.code, x + 1, y, { font: "small", color: codeColor });
   let value: string, color: string;
   if (showOffsets) { value = formatOffset(lt.offset); color = C.cyan; }
@@ -246,10 +249,12 @@ function gridCell(f: Frame, slot: number, c: City, t: number, here: LocalTime): 
 
 function draw(f: Frame): void {
   if (!ready) {
+    backdrop(f, { tint: GREY });
     f.text("loading", "World Clock", 36, 4, { font: "small", color: C.dim, align: "top_mid" });
     return;
   }
   if (cities.length === 0) {
+    backdrop(f, { tint: TROUBLE });
     f.text("msg1", "No cities", 36, 0, { font: "small", color: C.amber, align: "top_mid" });
     f.text("msg2", "pick in settings", 36, 8, { font: "small", color: C.dim, align: "top_mid" });
     return;
@@ -260,15 +265,17 @@ function draw(f: Frame): void {
   const m: Mode = n === 1 ? "single" : mode;
   if (m === "single") drawSingle(f, cities[index % n]!, t, here);
   else if (m === "pair") {
-    pairRow(f, 0, cities[index % n]!, t, here);
-    pairRow(f, 1, cities[(index + 1) % n]!, t, here);
+    drawPair(f, [cities[index % n]!, cities[(index + 1) % n]!], t, here, { index: index % n, count: n });
   } else {
+    backdrop(f, { tint: GREY }, undefined, (p) => {
+      for (let i = 0; i < Math.min(4, n); i++) {
+        const { back } = SKY[partOf(cities[i]!, t, timeOf(cities[i]!, t))];
+        for (let y = 0; y < 8; y++) p.rect(i % 2 ? 36 : 0, y + (i < 2 ? 0 : 8), 36, 1, back[y >> 1]!);
+      }
+    });
     for (let i = 0; i < Math.min(4, n); i++) gridCell(f, i, cities[i]!, t, here);
   }
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E8", z: 10 });
-    f.text("toast", toast, 36, 4, { font: "small", color: C.white, align: "top_mid", z: 11 });
-  }
+  drawToast(f, toast);
 }
 
 // ------------------------------------------------------------------------------------ app

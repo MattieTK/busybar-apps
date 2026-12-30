@@ -1,13 +1,11 @@
-// Speed Test: download, upload and ping, measured against Cloudflare's network.
+// Speed Test: download, upload and ping of your internet line, measured against Cloudflare's network.
 //
-//   running                                 result
-//   ┌────────────────────────────────┐      ┌────────────────────────────────┐
-//   │ v 412 Mbps             (cloud) │      │ v 412          ^ 38.2          │
-//   │ ████████████░░░░░░░░░░         │      │ Mbps                    12 ms  │
-//   └────────────────────────────────┘      └────────────────────────────────┘
+//   ┌────────────────────────────────┐
+//   │ v DOWN         ^ UP            │   the background of each half is its speed over time
+//   │ 928 Mb         125 Mb          │
+//   └────────────────────────────────┘
 //
-// With a helper computer (helper/speedtest-helper.mjs) it measures the internet line. Without one it
-// measures the bar's own Wi-Fi link, and says so.
+// A computer in the same network measures (helper/speedtest-helper.mjs); the bar starts it and shows it.
 //
 // Start: run a test - Encoder: speeds / ping / history / about - Back: quit.
 
@@ -15,13 +13,15 @@ import manifest from "./appmeta/manifest.json";
 import { Lifecycle } from "@shared/lifecycle";
 import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
+import { getWifiAddress } from "@shared/device";
 import { loadSettings, watchSettings, str } from "@shared/settings";
 import { ascii } from "@shared/text";
 import { C, loading } from "@shared/ui";
 import { registerFontMaps } from "@busy-app/busy-lib";
 import { bold, normal, small } from "@busy-app/busy-lib/fonts";
-import { CYAN, GREY, ORANGE, PURPLE, panels, poster, TRACE, type Panel } from "./scenes.ts";
-import { Cancelled, runOnBar, runOnHelper, TestError, type Progress, type Result } from "./engine.ts";
+import { GREY, TROUBLE } from "@shared/look";
+import { CYAN, ORANGE, PURPLE, panels, poster, TRACE, type Panel } from "./scenes.ts";
+import { Cancelled, runOnHelper, TestError, type Progress, type Result } from "./engine.ts";
 
 registerFontMaps(bold);
 registerFontMaps(normal);
@@ -36,9 +36,9 @@ const PAGES = ["speeds", "ping", "history", "about"] as const;
 interface Entry { down: number; up: number; ping: number; jitter: number; colo: string; at: number; /** Graphs of the newest test, one digit per column. */ downs?: string; ups?: string; pings?: string }
 
 let ready = false;
-/** host:port, or "" to test the bar's own link. */
+/** host:port, or "" until a helper has filled it in. */
 let helper = "";
-let results: Entry[] = []; // oldest first, for the current way of testing
+let results: Entry[] = []; // oldest first
 let page = 0;
 let running: Progress | null = null;
 /** Readings of the running test, one per graph column. */
@@ -46,6 +46,8 @@ let trace: Record<Progress["phase"], number[]> = { ping: [], down: [], up: [] };
 let downSoFar = 0;
 let flicker = false;
 let error = "";
+/** The bar's own address, for the setup screen. */
+let address = "";
 /** Cloudflare refused: no tests before this time. */
 let retryAt = 0;
 
@@ -84,11 +86,23 @@ const pack = (values: number[], n: number): string => {
 const unpack = (s: string | undefined): number[] | undefined => (s ? s.split("").map((c) => Number(c) / 9) : undefined);
 const relative = (values: number[]): number[] => { const top = Math.max(...values, 0.001); return values.map((v) => v / top); };
 
-/** Without a helper this is the bar's own link: its labels say so, so it can't pass for the broadband speed. */
 const sides = (down: Partial<Panel>, up: Partial<Panel>): [Panel, Panel] => [
-  { tint: ORANGE, arrow: "down", label: helper ? "DOWN" : "BAR'S", value: "-", unit: "Mb", ...(helper ? {} : { labelColor: C.amber }), ...down },
-  { tint: PURPLE, arrow: "up", label: helper ? "UP" : "WI-FI", value: "-", unit: "Mb", ...(helper ? {} : { labelColor: C.amber }), ...up },
+  { tint: ORANGE, arrow: "down", label: "DOWN", value: "-", unit: "Mb", ...down },
+  { tint: PURPLE, arrow: "up", label: "UP", value: "-", unit: "Mb", ...up },
 ];
+
+/** No helper yet: what to do, in short on the front and in full on the back. */
+function drawSetup(f: Frame): void {
+  poster(f, ORANGE, "SPEED TEST", "Run the helper on your computer: see the back", "idle");
+  const back = "back" as const;
+  f.rect("su-bg", 0, 0, 148, 80, { fill: C.black, display: back });
+  const lines: Array<[string, number, string]> = [
+    ["A computer measures your line,", 2, C.white], ["this bar starts and shows it.", 12, C.white],
+    ["Get the helper (free, needs Node):", 28, C.dim], ["github.com/MattieTK/busybar-apps", 38, C.white],
+    [address ? "Then run it with:" : "Then run it with this bar's address", 54, C.dim], [address ? `--bar ${address}` : "after --bar", 64, C.white],
+  ];
+  lines.forEach(([text, y, color], i) => f.text(`su-${i}`, text, 3, y, { color, display: back, width: 143, scroll: 600 }));
+}
 
 function drawRunning(f: Frame, r: Progress): void {
   if (r.phase === "ping") { poster(f, CYAN, "PING", r.live > 0 ? `${millis(r.live)} ms` : "...", "on", flicker); return; }
@@ -110,10 +124,11 @@ function problem(): [string, string] {
 
 function draw(f: Frame): void {
   if (!ready) { loading(f, "Speed Test"); return; }
+  if (!helper) { drawSetup(f); return; }
   if (running) { drawRunning(f, running); return; }
-  if (error) { const [title, detail] = problem(); poster(f, { ...GREY, label: C.amber }, title, detail, "off"); return; }
+  if (error) { const [title, detail] = problem(); poster(f, TROUBLE, title, detail, "off"); return; }
   const last = results[results.length - 1];
-  if (!last) { poster(f, ORANGE, helper ? "SPEED TEST" : "BAR'S WI-FI", "Press Start", "idle"); return; }
+  if (!last) { poster(f, ORANGE, "SPEED TEST", "Press Start", "idle"); return; }
   const at = { index: page, count: PAGES.length };
   const p = PAGES[page]!;
   if (p === "speeds") {
@@ -126,15 +141,15 @@ function draw(f: Frame): void {
     const graph = results.length > 1 ? unpack(pack(downs, 72)) : undefined;
     const average = downs.reduce((a, b) => a + b, 0) / downs.length;
     panels(f, { tint: ORANGE, label: "BEST", value: speed(Math.max(...downs)), unit: "Mb", graph }, { tint: ORANGE, label: `AVG OF ${downs.length}`, value: speed(average), unit: "Mb" }, at, true);
-  } else poster(f, ORANGE, ago(last.at).toUpperCase(), `${helper ? "" : "Bar's Wi-Fi "}via ${last.colo ? ascii(last.colo) : "Cloudflare"}`, "idle", false, at);
+  } else poster(f, ORANGE, ago(last.at).toUpperCase(), `via ${last.colo ? ascii(last.colo) : "Cloudflare"}`, "idle", false, at);
 }
 
 // ---------------------------------------------------------------- app
-const storeKey = (): string => (helper ? "line" : "bar");
+const STORE = "line";
 
 function readResults(): Entry[] {
   try {
-    const list = JSON.parse(localStorage.getItem(storeKey()) || "[]") as Entry[];
+    const list = JSON.parse(localStorage.getItem(STORE) || "[]") as Entry[];
     return Array.isArray(list) ? list : [];
   } catch { return []; }
 }
@@ -153,7 +168,7 @@ function main(): void {
   };
 
   const run = async (): Promise<void> => {
-    if (running || !ready) return;
+    if (running || !ready || !helper) return;
     if (retryAt > Date.now()) { error = "Cloudflare rate limit"; screen.paint(); return; }
     app.clearTimeout(repeatTimer);
     error = "";
@@ -177,15 +192,15 @@ function main(): void {
     };
     const cancelled = () => app.stopped;
     try {
-      const r: Result = helper ? await runOnHelper(helper, report, cancelled) : await runOnBar(report, cancelled);
+      const r: Result = await runOnHelper(helper, report, cancelled);
       if (app.stopped) return;
       const round = (n: number) => Math.round(n * 100) / 100;
       for (const old of results) { delete old.downs; delete old.ups; delete old.pings; }
       const graph = (values: number[], n: number) => (values.length > 1 ? pack(values, n) : undefined);
       results.push({ down: round(r.down), up: round(r.up), ping: round(r.ping), jitter: round(r.jitter), colo: r.colo, at: Date.now(), downs: graph(trace.down, TRACE), ups: graph(trace.up, TRACE), pings: graph(trace.ping, 72) });
       results = results.slice(-HISTORY);
-      localStorage.setItem(storeKey(), JSON.stringify(results));
-      console.log(`${APP}: ${helper ? "line" : "bar"} ${speed(r.down)} down ${speed(r.up)} up ${millis(r.ping)} ms`);
+      localStorage.setItem(STORE, JSON.stringify(results));
+      console.log(`${APP}: ${speed(r.down)} down ${speed(r.up)} up ${millis(r.ping)} ms`);
       page = 0;
       running = null;
       screen.paint(C.green);
@@ -223,6 +238,11 @@ function main(): void {
     results = readResults();
     ready = true;
     screen.paint();
+    if (!helper) {
+      localStorage.removeItem("bar"); // results of the bar's own link, from version 0.1.0
+      void getWifiAddress().then((a) => { address = a || ""; screen.paint(); }).catch(() => {});
+      return;
+    }
     scheduleRepeat();
     app.aligned(() => { if (!running) screen.paint(); }, 60_000); // "5m ago"
   });

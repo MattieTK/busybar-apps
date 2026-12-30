@@ -8,6 +8,10 @@ up, dimmed, with "last played 12m ago".
 ![playing](design/screenshots/playing.png) ![artist view](design/screenshots/artist-view.png)
 ![big mode](design/screenshots/big-mode.png) ![idle](design/screenshots/idle.png)
 
+
+**Spotify, for free:** link Spotify to a free [ListenBrainz](https://listenbrainz.org) account (Settings > Music services)
+and enter that username here. Last.fm works too, but since December 2026 it only gives API keys to paying Pro members.
+
 ## Setup
 
 1. Make your player scrobble:

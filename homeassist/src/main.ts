@@ -1,9 +1,9 @@
 // Home Assistant: one entity per page, OK toggles it.
 //
-//   ┌────────────────────────────────────────┐
-//   │ (icon)  Living Room Lamp             : │  <- name (marquee), page dots on the right
-//   │ (icon)  On                      70%  : │  <- state in the state colour, extra on the right
-//   └────────────────────────────────────────┘
+//   (icon)  Living Room Lamp     <- name (marquee)
+//   (icon)  On              70%  <- state, extra on the right
+//
+// The background is the state's colour (grey: off), filled up to the brightness, position or battery level.
 //
 // Encoder: previous/next entity · OK: toggle / lock / run · Start: run scene/script/button, else refresh
 // Back: quit.
@@ -15,6 +15,7 @@ import type { Frame } from "@shared/frame";
 import { HttpError, poll } from "@shared/net";
 import { loadSettings, watchSettings, bool, num, str } from "@shared/settings";
 import { Setup } from "@shared/setup";
+import { backdrop, filled, GREY, LABEL_Y, tint, toast as drawToast, TROUBLE, VALUE_Y } from "@shared/look";
 import { fit, width } from "@shared/text";
 import { C } from "@shared/ui";
 import type { DeviceFont } from "@shared/device";
@@ -58,49 +59,48 @@ function describe(err: unknown): string {
 
 // ---------------------------------------------------------------- drawing
 function drawNotice(f: Frame, l1: string, l2: string, color: string): void {
-  f.xpm("icon", icon("home", color === C.red ? "#FF453A" : "#41BDF5"), 0, 4);
-  f.text("name", l1, 10, 0, { font: "small", color: C.white, width: 62, scroll: 600 });
-  f.text("value", l2, 10, 8, { font: "small", color, width: 62, scroll: 900, scrollStartDelay: 1200 });
+  backdrop(f, { tint: color === C.red ? TROUBLE : tint("#41BDF5") });
+  f.xpm("icon", icon("home", color === C.red ? "#FF453A" : "#41BDF5"), 2, 4);
+  f.text("name", l1, 13, 0, { font: "small", color: C.white, width: 58, scroll: 600 });
+  f.text("value", l2, 13, 8, { font: "small", color, width: 58, scroll: 900, scrollStartDelay: 1200 });
 }
 
 function drawEntity(f: Frame, e: Entity): void {
   const v = present(e);
   const never = e.fetched === 0 && !e.error;
-  const dimHex = (hex: string) => (e.pending || never ? `${hex}70` : `${hex}FF`);
   const iconColor = e.error ? "#6E6E73" : v.iconColor ?? v.color;
-  f.xpm("icon", icon(e.error ? "question" : v.icon, e.pending ? "#6E6E73" : iconColor), 0, 4);
-
-  // Page dots, a vertical column on the right edge.
+  const off = !!e.error || never || v.color === "#6E6E73";
+  const look = off ? GREY : tint(v.iconColor ?? v.color);
+  // Anything in percent fills the background that far.
+  const percent = /^\d+%$/.test(v.extra) ? parseInt(v.extra, 10) : v.unit === "%" ? parseFloat(v.value) : NaN;
   const n = entities.length;
-  const dotsW = n > 1 ? 3 : 0;
-  if (n > 1) {
-    const top = Math.floor((16 - (n * 2 - 1)) / 2);
-    for (let i = 0; i < n; i++) f.rect(`dot${i}`, 71, top + i * 2, 1, 1, { fill: i === index ? (globalError ? C.amber : C.white) : "#FFFFFF38" });
-  }
-  const right = 72 - dotsW;
-  f.text("name", e.name, 10, 0, { font: "small", color: "#FFFFFFB0", width: right - 10, scroll: 600, scrollStartDelay: 2000, scrollRepeatDelay: 2500 });
+  backdrop(f, { tint: look, graph: off || isNaN(percent) ? undefined : filled(percent / 100, 72), top: -1 }, { index, count: n, color: globalError ? "#FFB000" : undefined });
+  f.xpm("icon", icon(e.error ? "question" : v.icon, e.pending ? "#8E8E93" : iconColor), 2, 4);
+  const X = 13;
+  const right = n > 1 ? 69 : 71;
+  f.text("name", e.name, X, LABEL_Y, { font: "small", color: look.label, width: right - X, scroll: 600, scrollStartDelay: 2000, scrollRepeatDelay: 2500 });
 
   if (e.error) {
-    f.text("value", e.error === "Not found" ? "Unknown entity" : e.error, 10, 8, { font: "small", color: C.red, width: right - 10, scroll: 900 });
+    f.text("value", e.error === "Not found" ? "Unknown entity" : e.error, X, 7, { font: "small", color: C.red, width: right - X, scroll: 900 });
     return;
   }
-  if (never) { f.text("value", globalError ? "-" : "...", 10, 7, { font: "bold", color: C.faint }); return; }
+  if (never) { f.text("value", globalError ? "-" : "...", X, VALUE_Y, { font: "bold", color: C.faint }); return; }
 
   // Value line: value [deg][unit] .......... extra
   const extraW = v.extra ? width(v.extra, "small") + 3 : 0;
   const unitW = v.unit ? width(v.unit, "small") + 1 : 0;
   const degW = v.degree ? 4 : 0;
-  const room = right - 10 - extraW - unitW - degW;
+  const room = right - X - extraW - unitW - degW;
   let font: DeviceFont = "bold";
-  let y = 7;
-  if (width(v.value, "bold") > room) { font = "small"; y = 8; }
+  let y = VALUE_Y;
+  if (width(v.value, "bold") > room) { font = "small"; y = 7; }
   const text = font === "small" && width(v.value, "small") > room && !v.unit ? v.value : fit(v.value, font, room);
   const vw = Math.min(width(text, font), room);
-  f.text("value", text, 10, y, { font, color: dimHex(v.color), width: room, scroll: 900, scrollStartDelay: 1500 });
-  let x = 10 + vw + 1;
-  if (v.degree) { f.xpm("deg", DEGREE(e.pending ? "#6E6E73" : v.color), x, 9); x += degW; }
-  if (v.unit) f.text("unit", v.unit, x, 9, { font: "small", color: dimHex("#FFFFFF").replace(/FF$/, "A0") });
-  if (v.extra) f.text("extra", v.extra, right - 1, 9, { font: "small", color: `${v.extraColor}FF`, align: "top_right" });
+  f.text("value", text, X, y, { font, color: e.pending ? "#FFFFFF80" : C.white, width: room, scroll: 900, scrollStartDelay: 1500 });
+  let x = X + vw + 1;
+  if (v.degree) { f.xpm("deg", DEGREE(e.pending ? "#6E6E73" : "#FFFFFF"), x, 8); x += degW; }
+  if (v.unit) f.text("unit", v.unit, x, 8, { font: "small", color: "#FFFFFFB0" });
+  if (v.extra) f.text("extra", v.extra, right, 8, { font: "small", color: v.extraColor === "#6E6E73" ? C.dim : tint(v.extraColor).label, align: "top_right" });
 }
 
 function draw(f: Frame): void {
@@ -108,10 +108,7 @@ function draw(f: Frame): void {
   if (!loaded) drawNotice(f, "Home Assistant", "Connecting...", C.dim);
   else if (globalError && entities.every((e) => e.fetched === 0)) drawNotice(f, globalError, globalError === "Token rejected" ? "Check the token in settings" : cfg.base.replace(/^https?:\/\//, ""), C.red);
   else drawEntity(f, entities[index]!);
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E8", z: 10 });
-    f.text("toast", toast, 36, 8, { font: "small", color: toastColor, align: "center", z: 11 });
-  }
+  drawToast(f, toast, toastColor);
 }
 
 // ---------------------------------------------------------------- app

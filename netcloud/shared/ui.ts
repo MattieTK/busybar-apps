@@ -1,6 +1,7 @@
 // Common screens and colours.
 
 import type { Frame } from "./frame";
+import { backdrop, GREY } from "./look";
 import { registerFontMaps, textWidth } from "@busy-app/busy-lib";
 import { small } from "@busy-app/busy-lib/fonts";
 
@@ -35,6 +36,7 @@ export function message(f: Frame, title: string, detail?: string, color: string 
     if (textWidth(text, "small") <= 72) f.text(id, text, 36, y, { font: "small", color: c, align: "top_mid" });
     else f.text(id, text, 0, y, { font: "small", color: c, width: 72, scroll: 900 });
   };
+  backdrop(f, { tint: GREY });
   if (detail) {
     line("ui-msg-1", title, 0, color);
     line("ui-msg-2", detail, 8, C.dim);

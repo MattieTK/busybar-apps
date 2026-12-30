@@ -1,7 +1,7 @@
 {
   "name": "ticker",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Crypto and stock prices",
   "author": "Matt TK",
   "type": "module",

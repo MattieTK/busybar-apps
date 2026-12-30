@@ -1,7 +1,7 @@
 {
   "name": "scores",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Live sports scores at a glance",
   "author": "Matt TK",
   "type": "module",

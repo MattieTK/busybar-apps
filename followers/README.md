@@ -87,7 +87,7 @@ milestone never goes down, so a count wobbling around 1,000 celebrates once.
 
 ```sh
 npm run typecheck && npm run build
-cd .. && node emulator/emu.mjs followers --mock followers/test/mock-milestone.mjs --set rotate_seconds=0 --script "wait:1500,start,wait:1300,ascii,wait:4000,back"
+cd .. && node emulator/emu.mjs followers --mock followers/test/mock-milestone.mjs --set account_1=busy-app/busybar-firmware --set rotate_seconds=0 --script "wait:1500,start,wait:1300,ascii,wait:4000,back"
 ```
 
 Mocks in `test/`: `mock-milestone.mjs` (repo crosses 1,000 stars on the 2nd refresh; YouTube and npm

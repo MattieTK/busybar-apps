@@ -1,14 +1,13 @@
-// Drawing for Scores. 72x16:
+// Drawing for Scores: each half of the screen is a team.
 //
-//   ARS   2-1   LIV      <- team abbreviations in team colours (normal), score (bold) in the middle
-//   ~~~                  <- amber underline under a followed team (row 9)
-//      * 67'             <- status (small): live clock with a pulsing red dot / FT / kickoff time
-//   . . o . .            <- which game (row 15)
-
+//   ARS    * 67'    LIV      <- abbreviations (amber: a followed team) and the clock, final or league
+//     2              1       <- scores, or the kick-off time across both
+//
 import type { Frame } from "@shared/frame";
 import type { DeviceFont } from "@shared/device";
 import { width, fit } from "@shared/text";
-import { C, pageDots } from "@shared/ui";
+import { backdrop, LABEL_Y, tint, VALUE_Y, type Page, type Tint } from "@shared/look";
+import { C } from "@shared/ui";
 import type { Game, League, Side } from "./espn.ts";
 import { chip, dimmed } from "./teams.ts";
 
@@ -74,58 +73,59 @@ export function centered(f: Frame, id: string, text: string, y: number, color: s
   else f.text(id, text, 0, y, { font, color, width: 72, scroll: 900 });
 }
 
-function statusLine(f: Frame, g: Game, v: ViewState): void {
-  if (g.state === "in") {
-    const t = fit(liveText(g, v.league), "small", 60);
-    const w = width(t, "small") + 4;
-    const x0 = 36 - Math.floor(w / 2);
-    f.rect("live-dot", x0, 10, 2, 2, { fill: v.pulse ? C.red : "#FF3B3060" });
-    f.text("status", t, x0 + 4, 7, { font: "small", color: C.white });
-    return;
-  }
-  const t = g.state === "pre" ? kickoffText(g, v.now, v.clock24) : postText(g);
-  centered(f, "status", t, 7, g.state === "pre" ? C.cyan : C.dim);
+/** A half in the team's colour, bright enough to recognise and dark enough for white digits. */
+function field(side: Side, faded: boolean): Tint {
+  const { fill } = chip(side);
+  const n = parseInt(fill.slice(1, 7), 16);
+  const light = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+  const k = (faded ? 0.3 : 0.8) * Math.min(1, 0.45 / light);
+  return { ...tint(fill), back: [1, 0.88, 0.76, 0.64].map((s) => dimmed(fill, s * k).slice(0, 7)) };
 }
 
 const SCORE_FONTS: DeviceFont[] = ["bold", "condensed", "small"];
 
-/** A team "chip": abbreviation on a rounded block of the team colour; amber outline = followed team. */
-function teamChip(f: Frame, id: string, side: Side, right: boolean, mine: boolean, faded: boolean): number {
-  const c = chip(side);
-  const w = width(side.abbr, "normal") + 3;
-  const x = right ? 72 - w : 0;
-  const fill = faded ? dimmed(c.fill, 0.4) : c.fill;
-  f.rect(`${id}-bg`, x, 0, w, 9, { fill, radius: 1, border: mine ? C.amber : undefined });
-  f.text(`${id}-t`, side.abbr, x + 2, -1, { font: "normal", color: faded && c.text !== "#000000FF" ? "#FFFFFFA0" : c.text, z: 1 });
-  return w;
-}
-
-function scoreboard(f: Frame, g: Game, v: ViewState): void {
+function scoreboard(f: Frame, g: Game, v: ViewState, page?: Page): void {
   const post = g.state === "post";
   const decided = post && (g.top.winner || g.bottom.winner);
-  const wl = teamChip(f, "l", g.top, false, v.mine.has(g.id + ":top"), decided && !g.top.winner);
-  const wr = teamChip(f, "r", g.bottom, true, v.mine.has(g.id + ":bottom"), decided && !g.bottom.winner);
-
-  const room = 72 - wl - wr - 4;
-  const mid = wl + 2 + Math.floor(room / 2);
+  const right = page ? 69 : 70;
+  const sides = [g.top, g.bottom] as const;
   const noScore = g.state === "pre" || /POSTPONED|CANCELED|ABANDONED|SUSPENDED|FORFEIT/.test(g.status);
+  const lost = sides.map((s) => !!decided && !s.winner);
+  backdrop(f, [{ tint: field(g.top, lost[0]!) }, { tint: field(g.bottom, lost[1]!) }], page, noScore ? undefined : (p) => p.rect(35, 8, 1, 8, "#000000"));
+
+  let room = right - 2 - 6;
+  sides.forEach((s, i) => {
+    const mine = v.mine.has(`${g.id}:${i ? "bottom" : "top"}`);
+    f.text(`t${i}`, s.abbr, i ? right : 2, LABEL_Y, { font: "small", color: mine ? "#FFD84AFF" : lost[i] ? C.dim : C.white, align: i ? "top_right" : "top_left" });
+    room -= width(s.abbr, "small");
+  });
+  const top = (text: string, color: string) => {
+    // Centred between the abbreviations, which differ in width.
+    const mid = (2 + width(g.top.abbr, "small") + right - width(g.bottom.abbr, "small")) / 2;
+    const t = fit(text, "small", room);
+    f.text("status", t, Math.round(mid - width(t, "small") / 2), LABEL_Y, { font: "small", color });
+  };
   if (noScore) {
-    f.text("vs", v.league.soccer ? "VS" : "AT", mid, 1, { font: "tiny", color: C.dim, align: "top_mid" });
-  } else {
-    const flash = v.flashing.get(g.id);
-    const text = `${g.top.score || "0"}-${g.bottom.score || "0"}`;
-    const font = SCORE_FONTS.find((fo) => width(text, fo) <= room) ?? "small";
-    const y = font === "small" ? 0 : -1;
-    const color = flash ? (v.pulse ? C.amber : C.white) : post ? "#FFFFFFB0" : C.white;
-    f.text("score", text, mid, y, { font, color, align: "top_mid" });
+    top(v.league.soccer ? "v" : "at", "#FFFFFFC0");
+    centered(f, "when", g.state === "pre" ? kickoffText(g, v.now, v.clock24) : postText(g), 7, C.white);
+    return;
   }
-  statusLine(f, g, v);
+  const flash = v.flashing.get(g.id);
+  sides.forEach((s, i) => {
+    const text = s.score || "0";
+    const font = SCORE_FONTS.find((fo) => width(text, fo) <= 32) ?? "small";
+    const hot = flash === "both" || flash === (i ? "bottom" : "top");
+    f.text(`s${i}`, text, i ? 53 : 18, font === "small" ? 7 : VALUE_Y, { font, color: hot && v.pulse ? "#FFD84AFF" : lost[i] ? "#FFFFFF90" : C.white, align: "top_mid" });
+  });
+  top(g.state === "in" ? liveText(g, v.league) : postText(g), g.state === "in" ? (v.pulse ? C.white : "#FFFFFFD0") : "#FFFFFFC0");
 }
 
-function detailView(f: Frame, g: Game, v: ViewState): void {
+function detailView(f: Frame, g: Game, v: ViewState, page?: Page): void {
+  backdrop(f, [{ tint: tint(chip(g.top).fill) }, { tint: tint(chip(g.bottom).fill) }], page);
+  const room = page ? 69 : 71;
   const sep = v.league.soccer ? " - " : " @ ";
   const names = g.state === "pre" ? `${g.top.name}${sep}${g.bottom.name}` : `${g.top.name} ${g.top.score}-${g.bottom.score} ${g.bottom.name}`;
-  f.text("d-names", names, 0, 0, { font: "small", color: C.white, width: 72, scroll: 900 });
+  f.text("d-names", names, 1, 0, { font: "small", color: C.white, width: room, scroll: 900 });
   const parts: string[] = [];
   if (g.state === "pre") {
     const d = new Date(g.start);
@@ -134,13 +134,13 @@ function detailView(f: Frame, g: Game, v: ViewState): void {
     parts.push(g.situation || g.detail || liveText(g, v.league));
   } else parts.push(g.detail || postText(g));
   if (g.venue) parts.push(g.venue);
-  f.text("d-info", parts.join(" - "), 0, 8, { font: "small", color: g.state === "in" ? C.green : C.cyan, width: 72, scroll: 900 });
+  f.text("d-info", parts.join(" - "), 1, 8, { font: "small", color: g.state === "in" ? C.green : C.cyan, width: room, scroll: 900 });
 }
 
 export function drawGames(f: Frame, v: ViewState): void {
   const g = v.games[v.index];
   if (!g) return;
-  if (v.detail) detailView(f, g, v);
-  else scoreboard(f, g, v);
-  if (v.games.length <= 30) pageDots(f, v.index, v.games.length, 15);
+  const page = v.games.length > 1 ? { index: v.index, count: v.games.length } : undefined;
+  if (v.detail) detailView(f, g, v, page);
+  else scoreboard(f, g, v, page);
 }

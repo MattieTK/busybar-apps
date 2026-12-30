@@ -1,7 +1,7 @@
 {
   "name": "transit",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Next departures for your stop",
   "author": "Matt TK",
   "type": "module",

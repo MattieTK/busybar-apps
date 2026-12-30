@@ -22,7 +22,7 @@ import { loadSettings, watchSettings, bool, str } from "@shared/settings";
 import { playAudio } from "@shared/device";
 import { C } from "@shared/ui";
 import { DIFFICULTY, HERO_X, advance, newGame, onGround, pressJump, releaseJump, score, setDuck, type Game } from "./game.ts";
-import { HERO, NOTHING, OBSTACLE } from "./sprites.ts";
+import { HERO, NIGHT, NOTHING, OBSTACLE } from "./sprites.ts";
 
 const APP = manifest.id;
 const DEFAULTS = { difficulty: "normal", sound: true };
@@ -87,7 +87,7 @@ function drawWorld(f: Frame, now: number): void {
   const sc = score(g);
   // Flash the score amber for a moment at every 100 points.
   const milestone = state === "play" && sc >= 100 && sc % 100 < 6;
-  f.text("score", String(sc), 71, -1, { font: "small", color: milestone ? C.amber : C.dim, align: "top_right" });
+  f.text("score", String(sc), 71, -1, { font: "small", color: milestone ? C.amber : "#FFFFFFC0", align: "top_right" });
 }
 
 function drawTitle(f: Frame, now: number): void {
@@ -96,7 +96,7 @@ function drawTitle(f: Frame, now: number): void {
   f.text("title", "BAR DASH", 12, -1, { font: "bold", color: "#FFD60AFF" });
   const hint = HINTS[hintIndex % HINTS.length]!;
   const text = hint === "best" ? `best ${best}` : hint;
-  f.text("hint", text, 12, 7, { font: "small", color: hint === "best" ? C.amber : C.dim });
+  f.text("hint", text, 12, 7, { font: "small", color: hint === "best" ? C.amber : "#FFFFFFC0" });
 }
 
 function drawOver(f: Frame, now: number): void {
@@ -108,7 +108,7 @@ function drawOver(f: Frame, now: number): void {
   // Second line alternates between the result and how to play again.
   const showHint = t > 2500 && Math.floor(t / 2000) % 2 === 1;
   const line = showHint ? "START: again" : newBest ? "NEW BEST!" : `best ${best}`;
-  f.text("line", line, 12, 7, { font: "small", color: showHint ? C.dim : newBest ? "#FFD60AFF" : C.amber });
+  f.text("line", line, 12, 7, { font: "small", color: showHint ? "#FFFFFFC0" : newBest ? "#FFD60AFF" : C.amber });
   if (newBest && t < 4000) {
     for (let i = 0; i < 8; i++) {
       const x = (i * 23 + 11) % 72;
@@ -120,6 +120,7 @@ function drawOver(f: Frame, now: number): void {
 
 function draw(f: Frame): void {
   const now = Date.now();
+  f.backdrop(NIGHT);
   if (state === "title") drawTitle(f, now);
   else if (state === "over") drawOver(f, now);
   else {

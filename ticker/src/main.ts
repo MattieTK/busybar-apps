@@ -1,9 +1,9 @@
 // Ticker: crypto and stock prices with a 24h sparkline.
 //
-//   ┌────────────────────────────────────────┐
-//   │ BTC              $78,143               │
-//   │ +0.66%  ▁▂▃▅▆▅▇█▇▆  (sparkline)        │
-//   └────────────────────────────────────────┘
+//   BTC           +0.66%   <- symbol and change
+//   $78,143                <- price
+//
+// The background is the last 24 hours (crypto: 7 days) in green or red.
 //
 // Encoder: previous/next symbol · OK: pause/resume auto-rotate · Start: refresh now · Back: quit.
 
@@ -13,7 +13,7 @@ import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
 import { poll } from "@shared/net";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
-import { sparkline } from "@shared/pixels";
+import { backdrop, LABEL_Y, spread, tint, toast as drawToast, VALUE_Y } from "@shared/look";
 import { width } from "@shared/text";
 import { registerFontMaps } from "@busy-app/busy-lib";
 import { normal, small, bold } from "@busy-app/busy-lib/fonts";
@@ -23,12 +23,15 @@ import { normal, small, bold } from "@busy-app/busy-lib/fonts";
 registerFontMaps(normal);
 registerFontMaps(small);
 registerFontMaps(bold);
-import { C, loading, message, pageDots } from "@shared/ui";
+import { C, loading, message } from "@shared/ui";
 import { fetchCrypto, fetchStock, formatChange, formatPrice, type Quote } from "./quotes.ts";
 
 const APP = manifest.id;
 
 const DEFAULTS = { crypto: "bitcoin,ethereum,solana", stocks: "AAPL,NVDA,^GSPC", currency: "usd", rotate_seconds: 8, refresh_minutes: 2 };
+
+const RISE = tint("#34C759");
+const FALL = tint("#FF3B30");
 
 let quotes: Quote[] = [];
 let index = 0;
@@ -49,33 +52,27 @@ function draw(f: Frame): void {
     return;
   }
   const q = quotes[index % quotes.length]!;
-  const up = q.change >= 0;
-  const trend = up ? C.green : C.red;
+  const t = q.change >= 0 ? RISE : FALL;
 
-  // Symbol (top-left) and price (top-right) share the first line.
-  f.text("label", q.label, 0, 0, { font: "bold", color: C.white });
   // Never truncate a number: shrink the font, then drop the currency sign, until it fits.
-  const room = 72 - width(q.label, "bold") - 3;
   const full = formatPrice(q.price, q.currency);
   const bare = full.replace(/^\$/, "");
-  const choice = ([[full, "normal"], [bare, "normal"], [full, "small"], [bare, "small"]] as const).find(([t, font]) => width(t, font) <= room) ?? [bare, "small" as const];
-  f.text("price", choice[0], 72, choice[1] === "normal" ? 0 : 1, { font: choice[1], color: C.white, align: "top_right" });
-
-  // Change (bottom-left) and sparkline (bottom-right).
-  f.text("change", formatChange(q.change), 0, 9, { font: "small", color: trend });
-  const spark = sparkline(q.spark, 34, 5, up ? "#34C759" : "#FF3B30", up ? "#0B3D18" : "#4A1210");
-  f.xpm("spark", spark.toXpm(), 38, 10);
-
-  pageDots(f, index % quotes.length, quotes.length, 15, 72 - quotes.length * 2 + 1);
-
-  // Stale data marker: a dim dot in the corner after 3 missed refreshes.
-  if (status === "error" && Date.now() - lastOk > 60_000) f.rect("stale", 35, 0, 1, 1, { fill: C.amber });
-
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000E0", z: 10 });
-    f.text("toast", toast, 36, 8, { font: "small", color: C.white, align: "center", z: 11 });
-  }
+  const choice = ([[full, "bold"], [bare, "bold"], [full, "normal"], [bare, "normal"], [full, "small"], [bare, "small"]] as const).find(([s, font]) => width(s, font) <= 67) ?? [bare, "small" as const];
+  const stale = status === "error" && Date.now() - lastOk > 60_000;
+  backdrop(f, { tint: t, graph: spread(q.spark, 72), quiet: [[1, 3 + width(choice[0], choice[1])]] }, { index: index % quotes.length, count: quotes.length, color: paused ? "#FFB000" : undefined });
+  f.text("label", q.label, 2, LABEL_Y, { font: "small", color: C.white });
+  f.text("change", formatChange(q.change), 69, LABEL_Y, { font: "small", color: t.label, align: "top_right" });
+  f.text("price", choice[0], 2, choice[1] === "small" ? 7 : VALUE_Y, { font: choice[1], color: C.white });
+  // Old prices: an amber mark after the symbol.
+  if (stale) f.rect("stale", 4 + width(q.label, "small"), 2, 2, 2, { fill: C.amber });
+  drawToast(f, toast);
 }
+
+/** An error in words for the screen; the log has the details. */
+const words = (err: unknown): string => {
+  const s = err instanceof Error ? err.message : String(err);
+  return /unreachable|fetch failed|network|socket/i.test(s) ? "Offline, retrying" : /timed out/.test(s) ? "Timed out, retrying" : s;
+};
 
 /** Back to a fresh start: main() runs again when the settings change. */
 function reset(): void {
@@ -166,11 +163,11 @@ function main(): void {
 
     let stopPoll = poll(refresh, settings.refresh_minutes * 60_000, (err) => {
       status = "error";
-      errorText = err instanceof Error ? err.message : String(err);
-      console.error(`${APP}: ${errorText}`);
+      errorText = words(err);
+      console.error(`${APP}: ${err instanceof Error ? err.message : String(err)}`);
       screen.paint();
     });
-    refreshNow = () => { stopPoll(); stopPoll = poll(refresh, settings.refresh_minutes * 60_000, (err) => { status = "error"; errorText = String(err); screen.paint(); }); };
+    refreshNow = () => { stopPoll(); stopPoll = poll(refresh, settings.refresh_minutes * 60_000, (err) => { status = "error"; errorText = words(err); screen.paint(); }); };
     app.onStop(() => stopPoll());
     startRotate();
   });

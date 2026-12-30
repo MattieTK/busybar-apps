@@ -8,21 +8,19 @@ sourcecode:
 
 category: dev-monitoring
 
-short_description: Test your internet line from your desk and watch the speed draw itself. A computer measures, or the bar alone.
+short_description: Test your internet line from your desk and watch the speed draw itself. Needs a small helper on a computer.
 
 description: |
   Press **Start** and watch your internet speed draw itself across the screen: download on the left, upload on the right, then ping, jitter and the best and average of your last 24 tests.
 
-  **For your internet line, use the helper.** The bar's own Wi-Fi moves about 4 Mbps, too slow to measure broadband. One small script on a computer in the same network does the measuring, and the bar starts it and shows it live. It needs Node 18 or newer and installs nothing else:
+  **It needs a helper on a computer.** The bar's own Wi-Fi is too slow to measure broadband, so one small script on a computer in the same network does the measuring, and the bar starts it and shows it live. It needs Node 18 or newer and installs nothing else:
 
   - Download [speedtest-helper.mjs](https://github.com/MattieTK/busybar-apps/blob/main/speedtest/helper/speedtest-helper.mjs)
   - Run: node speedtest-helper.mjs --bar <address of your bar>
 
   It fills in its own address on the bar, so there is nothing to type.
 
-  **Without the helper** the app tests the bar's own Wi-Fi link, and labels the result BAR'S WI-FI.
-
-  **Settings:** helper address, and an automatic test every hour, 6 hours or day while the app is open. A test on a fast line can use about 400 MB.
+  **Settings:** an automatic test every hour, 6 hours or day while the app is open. A test on a fast line can use about 400 MB.
 
   **Privacy:** tests run against Cloudflare's public speed test servers. Results stay on the bar, and nothing is sent to the author. Not affiliated with Cloudflare.
 

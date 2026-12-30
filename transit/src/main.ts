@@ -2,6 +2,7 @@
 //
 //   [VIC] Brixton          2m     <- line badge in TfL colours, destination (marquee), minutes
 //   [VIC] Brixton          5m        green = leave now, grey = you can't make it on foot
+// Each row is tinted in its line's colour.
 //
 // Encoder: scroll departures - OK: next stop - Start: line status for this stop - Back: quit.
 // Predictions refresh every 30 s and count down locally in between.
@@ -13,6 +14,8 @@ import type { Frame } from "@shared/frame";
 import { HttpError } from "@shared/net";
 import { loadSettings, watchSettings, num, str } from "@shared/settings";
 import { Setup } from "@shared/setup";
+import type { Pixels } from "@shared/pixels";
+import { backdrop, GREY, tint, toast as drawToast, TROUBLE, type Page } from "@shared/look";
 import { width } from "@shared/text";
 import { C, loading } from "@shared/ui";
 import { registerFontMaps } from "@busy-app/busy-lib";
@@ -97,14 +100,22 @@ function centered(f: Frame, id: string, text: string, y: number, color: string):
 }
 
 function message(f: Frame, title: string, detail: string, color: string = C.amber): void {
+  backdrop(f, { tint: color === C.red ? TROUBLE : GREY });
   centered(f, "msg-1", title, 0, color);
   if (detail) centered(f, "msg-2", detail, 8, C.dim);
 }
 
-function badge(f: Frame, id: string, line: string, x: number, y: number, w: number, faded: boolean): void {
+/** A row's badge and tint, painted into the backdrop: 8 rows high from `y`, the badge `w` wide. */
+function paintRow(p: Pixels, line: string, y: number, w: number, faded: boolean): void {
+  const bg = provider.style(line).bg.slice(0, 7);
+  const t = faded ? GREY : tint(bg === "#000000" ? "#808080" : bg);
+  for (let i = 0; i < 8; i++) p.rect(0, y + i, 72, 1, t.back[1 + (i >> 2)]!);
+  p.rect(0, y, w, 8, faded ? t.fill[0]! : bg);
+}
+
+function badgeText(f: Frame, id: string, line: string, y: number, w: number, faded: boolean): void {
   const s = provider.style(line);
-  f.rect(`${id}-bg`, x, y, w, 7, { fill: faded ? s.bg.slice(0, 7) + "70" : s.bg, radius: 1 });
-  f.text(`${id}-t`, s.label, x + Math.floor(w / 2), y - 1, { font: "small", color: s.fg === "#000000FF" ? s.fg : faded ? "#FFFFFFA0" : s.fg, align: "top_mid", z: 1 });
+  f.text(id, s.label, Math.floor(w / 2), y, { font: "small", color: faded ? "#FFFFFFA0" : s.fg, align: "top_mid", z: 1 });
 }
 
 function drawBoard(f: Frame, stop: Stop, now: number): void {
@@ -123,46 +134,43 @@ function drawBoard(f: Frame, stop: Stop, now: number): void {
   } else first = Math.min(scroll, Math.max(0, deps.length - 1));
 
   const rows = deps.slice(first, first + 2);
-  const right = deps.length > 2 ? 70 : 72; // leave the scroll bar its own column
+  const right = deps.length > 2 ? 69 : 71; // leave the scroll bar its own column
   let bw = 0;
   for (const d of rows) bw = Math.max(bw, width(provider.style(d.line).label, "small") + 4);
   bw = Math.max(bw, 13);
+  const missedAt = (d: Departure) => stop.walkMs > 0 && d.at - now < stop.walkMs;
+  const page: Page | undefined = deps.length > 2 ? { index: Math.min(first, deps.length - 2), count: deps.length - 1, color: stop.error ? "#FFB000" : undefined } : undefined;
+  backdrop(f, { tint: GREY }, page, (p) => rows.forEach((d, r) => paintRow(p, d.line, r * 8, bw, missedAt(d))));
   rows.forEach((d, r) => {
-    const y = r * 8 + (r === 0 ? 0 : 1);
+    const y = r * 8;
     const left = d.at - now;
-    const missed = stop.walkMs > 0 && left < stop.walkMs;
+    const missed = missedAt(d);
     const leaveNow = stop.walkMs > 0 && !missed && left < stop.walkMs + 90_000;
     const mins = minutesText(left);
     const mw = width(mins, "small");
     const tone = missed ? "#FFFFFF60" : C.white;
-    badge(f, `b${r}`, d.line, 0, y, bw, missed);
+    badgeText(f, `b${r}`, d.line, y, bw, missed);
     const dx = bw + 2;
-    f.text(`d${r}`, d.destination, dx, y - 1, { font: "small", color: tone, width: right - dx - mw - 3, scroll: 600, scrollStartDelay: 2000, scrollRepeatDelay: 3000 });
-    f.text(`m${r}`, mins, right, y - 1, { font: "small", color: missed ? "#FFFFFF60" : leaveNow ? C.green : mins === "due" ? C.amber : C.white, align: "top_right" });
+    f.text(`d${r}`, d.destination, dx, y, { font: "small", color: tone, width: right - dx - mw - 3, scroll: 600, scrollStartDelay: 2000, scrollRepeatDelay: 3000 });
+    f.text(`m${r}`, mins, right, y, { font: "small", color: missed ? "#FFFFFF60" : leaveNow ? C.green : mins === "due" ? C.amber : C.white, align: "top_right" });
   });
   if (rows.length === 1) f.text("end", "last listed", bw + 2, 8, { font: "small", color: C.faint });
-  // Scroll position: a 1px bar on the right edge when there are more departures than fit.
-  if (deps.length > 2) {
-    const h = Math.max(2, Math.round((16 * 2) / deps.length));
-    const top = Math.round(((16 - h) * first) / Math.max(1, deps.length - 2));
-    f.rect("sb", 71, Math.min(16 - h, top), 1, h, { fill: "#FFFFFF50", z: 2 });
-  }
-  if (stop.error) f.rect("stale", 70, 15, 1, 1, { fill: C.amber, z: 3 });
+  if (stop.error && !page) f.rect("stale", 71, 0, 1, 2, { fill: C.amber });
 }
 
-const LEVEL_COLOR: Record<LineStatus["level"], string> = { good: C.green, minor: C.amber, severe: C.red, closed: C.dim, info: C.cyan };
+const LEVEL_COLOR: Record<LineStatus["level"], string> = { good: C.green, minor: C.amber, severe: "#FF6A5EFF", closed: "#FFFFFFB0", info: C.cyan };
 
 function drawStatus(f: Frame, sv: { lines: LineStatus[]; index: number }): void {
   const l = sv.lines[sv.index];
   if (!l) { message(f, "No lines", "at this stop"); return; }
   const s = provider.style(l.line);
   const bw = Math.max(13, width(s.label, "small") + 4);
-  badge(f, "sbadge", l.line, 0, 0, bw, false);
-  f.text("sstatus", l.status, bw + 2, -1, { font: "small", color: LEVEL_COLOR[l.level], width: 72 - bw - 2 - (sv.lines.length > 1 ? 2 : 0), scroll: 700 });
-  f.text("sreason", l.reason || (l.level === "good" ? "No disruptions" : l.name), 0, 8, { font: "small", color: C.dim, width: 72, scroll: 900, scrollStartDelay: 1200 });
-  if (sv.lines.length > 1) {
-    for (let i = 0; i < sv.lines.length && i < 8; i++) f.rect(`sdot${i}`, 71, i * 2, 1, 1, { fill: i === sv.index ? C.white : C.faint });
-  }
+  const many = sv.lines.length > 1;
+  const bg = s.bg.slice(0, 7);
+  backdrop(f, { tint: tint(bg === "#000000" ? "#808080" : bg) }, many ? { index: sv.index, count: sv.lines.length } : undefined, (p) => p.rect(0, 0, bw, 8, bg));
+  badgeText(f, "sbadge", l.line, 0, bw, false);
+  f.text("sstatus", l.status, bw + 2, 0, { font: "small", color: LEVEL_COLOR[l.level], width: (many ? 70 : 72) - bw - 2, scroll: 700 });
+  f.text("sreason", l.reason || (l.level === "good" ? "No disruptions" : l.name), 1, 8, { font: "small", color: "#FFFFFFB0", width: many ? 69 : 71, scroll: 900, scrollStartDelay: 1200 });
 }
 
 function draw(f: Frame): void {
@@ -172,11 +180,7 @@ function draw(f: Frame): void {
   else if (statusLoading) loading(f, "Line status...");
   else if (stops[current]) drawBoard(f, stops[current]!, now);
   else loading(f, "Transit...");
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000FF", z: 10 });
-    if (width(toast, "small") <= 72) f.text("toast", toast, 36, 4, { font: "small", color: C.white, align: "top_mid", z: 11 });
-    else f.text("toast", toast, 0, 4, { font: "small", color: C.white, width: 72, scroll: 1200, scrollStartDelay: 300, z: 11 });
-  }
+  drawToast(f, toast);
 }
 
 function errorText(err: unknown, stop: Stop): string {

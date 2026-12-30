@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "gg.tk.notify",
   "name": "Notify",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "api_version": "27.12.0",
   "description": "Push messages from ntfy (curl, scripts, phone, Home Assistant) on your BUSY Bar",
   "author": "Matt TK",

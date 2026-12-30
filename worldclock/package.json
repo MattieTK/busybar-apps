@@ -1,7 +1,7 @@
 {
   "name": "worldclock",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Time across your team's cities with day/night at a glance",
   "author": "Matt TK",
   "type": "module",

@@ -4,8 +4,9 @@
 // e.g. node tools/serve-mock.mjs homeassist/test/mock-ha.mjs 8123 http://ha.mock:8123
 import http from "node:http";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 const [modPath, port, origin] = process.argv.slice(2);
-const mock = (await import(path.resolve(modPath))).default;
+const mock = (await import(pathToFileURL(path.resolve(modPath)).href)).default;
 http.createServer(async (req, res) => {
   let body = ""; for await (const c of req) body += c;
   const headers = {}; for (const [k, v] of Object.entries(req.headers)) headers[k.replace(/(^|-)\w/g, (m) => m.toUpperCase())] = v;

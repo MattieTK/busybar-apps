@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "gg.tk.netcloud",
   "name": "NET Cloud",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "api_version": "27.12.0",
   "description": "Cloudflare (NET) stock price next to an orange cloud",
   "author": "Matt TK",

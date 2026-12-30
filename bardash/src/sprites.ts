@@ -49,3 +49,16 @@ export const OBSTACLE: Record<Kind, string> = {
 
 /** A blank 1x1 sprite parked off-screen for unused obstacle slots. */
 export const NOTHING = xpm(["."]);
+
+/** The view from the desk: a city at night. Drawn once; nothing in it moves. */
+export const NIGHT = ((): string => {
+  const p = new Pixels(72, 16);
+  ["#060818", "#080B20", "#0B0F2A", "#0E1334"].forEach((c, i) => p.rect(0, i * 4, 72, 4, c));
+  for (const [x, y] of [[3, 2], [14, 5], [22, 1], [31, 4], [38, 1], [47, 5], [53, 2], [69, 8], [9, 7], [28, 8]] as const) p.set(x, y, "#4A5486");
+  // Roofs, as [left, width, top].
+  for (const [x, w, top] of [[0, 6, 10], [6, 5, 12], [11, 8, 9], [19, 4, 11], [23, 7, 12], [30, 5, 8], [35, 9, 11], [44, 6, 9], [50, 4, 12], [54, 8, 10], [62, 5, 8], [67, 5, 11]] as const) {
+    p.rect(x, top, w, 15 - top, "#151B40");
+    for (let y = top + 1; y < 14; y += 2) for (let i = x + 1; i < x + w - 1; i += 2) if ((i * 7 + y * 5) % 4 === 0) p.set(i, y, "#5C5228");
+  }
+  return p.toXpm();
+})();

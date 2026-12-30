@@ -7,6 +7,7 @@ import manifest from "./appmeta/manifest.json";
 import { Lifecycle } from "@shared/lifecycle";
 import { Screen } from "@shared/screen";
 import type { Frame } from "@shared/frame";
+import { toast as drawToast } from "@shared/look";
 import { HttpError } from "@shared/net";
 import { loadSettings, watchSettings, bool, num, str } from "@shared/settings";
 import { C, loading } from "@shared/ui";
@@ -83,10 +84,7 @@ function draw(f: Frame): void {
       : view.league.label;
     message(f, who, next);
   }
-  if (toast) {
-    f.rect("toast-bg", 0, 0, 72, 16, { fill: "#000000FF", z: 10 });
-    f.text("toast", toast, 36, 4, { font: "small", color: C.white, align: "top_mid", z: 11 });
-  }
+  drawToast(f, toast);
 }
 
 /** Live first (followed teams first), then followed teams' games, then upcoming by kickoff, then finals. */

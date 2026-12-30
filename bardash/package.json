@@ -1,7 +1,7 @@
 {
   "name": "bardash",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "An endless desk-runner arcade game for the 72x16 strip",
   "author": "Matt TK",
   "type": "module",

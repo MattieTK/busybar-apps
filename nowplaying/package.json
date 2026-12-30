@@ -1,7 +1,7 @@
 {
   "name": "nowplaying",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "What you're listening to, via ListenBrainz or Last.fm",
   "author": "Matt TK",
   "type": "module",

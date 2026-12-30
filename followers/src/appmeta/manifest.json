@@ -2,8 +2,9 @@
   "format_version": 1,
   "id": "gg.tk.followers",
   "name": "Follower Count",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "api_version": "27.12.0",
   "description": "Creator and social follower counters",
-  "author": "Matt TK"
+  "author": "Matt TK",
+  "heap_size_kib": 192
 }

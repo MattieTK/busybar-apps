@@ -19,6 +19,13 @@ Scaffold: `./kit/new-app.sh <dir> gg.tk.<name> "<Name>" "<description>"` (run fr
 Re-run it any time to refresh `shared/` from the kit (it never touches `src/`).
 **Do not edit an app's `shared/*.ts` kit files** — they are overwritten. Put app code in `src/`.
 
+## The look
+
+`shared/look.ts` holds what the apps have in common: a full-screen `backdrop()` in a `tint()` of the colour of what is
+shown, with the data itself as its graph, a small label at `LABEL_Y` and one big value at `VALUE_Y`. The backdrop is a
+full-screen bitmap, sent only when it changes: put nothing in it that moves several times a second. `toast()` answers
+button presses. Every screen of an app should draw a backdrop, except the loading spinner, which matches the firmware's.
+
 ## Develop / test loop
 
 ```sh
