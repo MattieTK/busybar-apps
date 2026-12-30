@@ -116,6 +116,13 @@ The emulator removes these too, so if it runs in the emulator it won't hit a mis
   (move a few `rect`s or one small `xpm`, not a full-screen bitmap every tick).
 - `Screen` recovers by itself when another app takes the display, and retries every 1-5 s while draws are refused.
 - Poll remote data on human time scales (`poll()` in `@shared/net` backs off on errors). Never tight-loop.
+- Painting is slow on the bar: a full-screen bitmap takes 0.4 s or more to build, against 40 ms for a frame that reuses it.
+  So keep the bitmap and put what moves with the wheel on top as a `rect` or a small `xpm` (see `agile/src/front.ts`).
+  Use `Frame.bitmap()` for a big one on the back display: it does not keep a second copy.
+- Parsing JSON takes many times its size in heap: 14 KB of it overflows the default 128 KiB. Read bigger answers in
+  pieces, as `agile/src/tariff.ts` and `transit/src/stream.ts` do.
+- Running out of heap stops **all** apps until the bar is restarted by hand. Check a new app's peak in BUSY's own
+  emulator before it goes on a bar.
 - `localStorage` persists small values per app (each `setItem` rewrites flash — keep writes rare).
 - Settings: declared in `src/appmeta/settings.json` (types: boolean, integer, string (max_length ≤ 255, `sensitive`),
   enum, color, time, geolocation, group). Apps can only **read** them (`loadSettings()` in `@shared/settings`).

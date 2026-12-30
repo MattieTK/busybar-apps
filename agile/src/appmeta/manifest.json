@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.agile",
+  "name": "Agile Prices",
+  "version": "0.1.0",
+  "api_version": "27.12.0",
+  "description": "Octopus Agile electricity prices: now, next, and the cheapest time to run things",
+  "author": "Matt TK",
+  "heap_size_kib": 192
+}

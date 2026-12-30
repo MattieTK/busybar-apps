@@ -157,6 +157,16 @@ export class Frame {
     this.changed.push({ id, type: "xpmbitmap", data, x: 0, y: 0, z_index: 0 } as unknown as AnyEl);
   }
 
+  /** A big bitmap that keeps its place: compared by its data alone, without keeping another copy of it. */
+  bitmap(id: string, data: string, x: number, y: number, display: "front" | "back" = "front"): void {
+    this.current.push(id);
+    if (this.live.get(id) === data) return;
+    let seq = this.order.get(id);
+    if (seq === undefined) this.order.set(id, (seq = this.nextOrder++));
+    this.live.set(id, data);
+    this.changed.push({ id, type: "xpmbitmap", data, x, y, z_index: seq, display } as unknown as AnyEl);
+  }
+
   /** Firmware-rendered countdown/up timer to a unix timestamp (seconds). Drawn in the superscript font. */
   countdown(id: string, unixSeconds: number, x: number, y: number, o: { direction?: "time_left" | "time_since"; showHours?: "when_non_zero" | "always"; color?: string; align?: Align } = {}): void {
     const el = {

@@ -4,7 +4,7 @@
 const SYMBOLS = ".#abcdefghijklmnopqrstuvwxyzABCD";
 
 export class Pixels {
-  private readonly px: number[];
+  private readonly px: Uint8Array;
   private readonly palette: string[] = ["none"];
 
   readonly width: number;
@@ -13,7 +13,7 @@ export class Pixels {
   constructor(width: number, height: number) {
     this.width = width;
     this.height = height;
-    this.px = new Array(width * height).fill(0);
+    this.px = new Uint8Array(width * height);
   }
 
   /** Colour index for "#RRGGBB" (or "none"), adding it to the palette. */
@@ -33,7 +33,12 @@ export class Pixels {
   }
 
   rect(x: number, y: number, w: number, h: number, c: string): void {
-    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) this.set(x + xx, y + yy, c);
+    // By the row: a full screen pixel by pixel takes the bar half a second.
+    const left = Math.max(0, Math.round(x)), right = Math.min(this.width, Math.round(x) + Math.ceil(w));
+    const top = Math.max(0, Math.round(y)), bottom = Math.min(this.height, Math.round(y) + Math.ceil(h));
+    if (left >= right || top >= bottom) return;
+    const i = this.color(c);
+    for (let yy = top; yy < bottom; yy++) this.px.fill(i, yy * this.width + left, yy * this.width + right);
   }
 
   line(x0: number, y0: number, x1: number, y1: number, c: string): void {
@@ -65,7 +70,12 @@ export class Pixels {
     for (let i = 0; i < this.palette.length; i++) lines.push(`${SYMBOLS[i]} c ${this.palette[i]}`);
     for (let y = 0; y < this.height; y++) {
       let row = "";
-      for (let x = 0; x < this.width; x++) row += SYMBOLS[this.px[y * this.width + x]!];
+      const end = (y + 1) * this.width;
+      for (let from = y * this.width, to = from; from < end; from = to) {
+        const i = this.px[from]!;
+        while (to < end && this.px[to] === i) to++;
+        row += to - from === 1 ? SYMBOLS[i] : SYMBOLS[i]!.repeat(to - from);
+      }
       lines.push(row);
     }
     return lines.join("\n") + "\n";

@@ -1,6 +1,6 @@
 # BUSY Bar apps
 
-Twelve apps for the [BUSY Bar](https://busy.app), the emulator they are tested in, and the small TypeScript kit they
+Thirteen apps for the [BUSY Bar](https://busy.app), the emulator they are tested in, and the small TypeScript kit they
 share. They run on the bar itself (JavaScript, no cloud account), and every one has run on a real bar.
 
 | App | id | What it does | Data |
@@ -13,6 +13,7 @@ share. They run on the bar itself (JavaScript, no cloud account), and every one 
 | [Home Assistant](homeassist/) | `gg.tk.homeassist` | Entity states and toggles | your own Home Assistant |
 | [Now Playing](nowplaying/) | `gg.tk.nowplaying` | The current track with an equalizer | ListenBrainz or Last.fm |
 | [Scores](scores/) | `gg.tk.scores` | Live scores in team colours, 15 leagues | ESPN |
+| [Agile Prices](agile/) | `gg.tk.agile` | Octopus Agile electricity prices and the cheapest time to run things | Octopus Energy |
 | [Transit](transit/) | `gg.tk.transit` | Next London departures in line colours, with walking time | TfL |
 | [Follower Count](followers/) | `gg.tk.followers` | GitHub, Bluesky, Mastodon, YouTube and npm counters | their public APIs |
 | [NET Cloud](netcloud/) | `gg.tk.netcloud` | Cloudflare's share price next to an orange cloud | Yahoo |

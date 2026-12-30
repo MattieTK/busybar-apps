@@ -1,0 +1,83 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "region": {
+      "label": "Region",
+      "description": "Prices differ per region. Not sure? Enter your postcode below instead.",
+      "type": "enum",
+      "default": "C",
+      "options": [
+        { "value": "A", "label": "East England" },
+        { "value": "B", "label": "East Midlands" },
+        { "value": "C", "label": "London" },
+        { "value": "D", "label": "N Wales & Mersey" },
+        { "value": "E", "label": "West Midlands" },
+        { "value": "F", "label": "North East" },
+        { "value": "G", "label": "North West" },
+        { "value": "P", "label": "North Scotland" },
+        { "value": "N", "label": "South Scotland" },
+        { "value": "J", "label": "South East" },
+        { "value": "H", "label": "Southern" },
+        { "value": "K", "label": "South Wales" },
+        { "value": "L", "label": "South West" },
+        { "value": "M", "label": "Yorkshire" }
+      ]
+    },
+    "postcode": {
+      "label": "Postcode (optional)",
+      "description": "Finds your region and overrides the list. It is only sent to Octopus Energy.",
+      "type": "string",
+      "default": "",
+      "max_length": 10
+    },
+    "tariff": {
+      "label": "Tariff",
+      "description": "Outgoing is what you are paid for solar or battery export: there the highest price is best.",
+      "type": "enum",
+      "default": "import",
+      "options": [
+        { "value": "import", "label": "Agile (use)" },
+        { "value": "export", "label": "Outgoing (export)" }
+      ]
+    },
+    "cheap": {
+      "label": "Cheap below (p)",
+      "description": "Prices under this are green.",
+      "type": "integer",
+      "default": 15,
+      "min": 1,
+      "max": 60
+    },
+    "dear": {
+      "label": "Expensive from (p)",
+      "description": "Prices from here up are red.",
+      "type": "integer",
+      "default": 35,
+      "min": 2,
+      "max": 100
+    },
+    "alert": {
+      "label": "Blink the LED when",
+      "type": "enum",
+      "default": "negative",
+      "options": [
+        { "value": "off", "label": "Never" },
+        { "value": "negative", "label": "Price goes to 0" },
+        { "value": "cheap", "label": "Price gets cheap" }
+      ]
+    },
+    "chime": {
+      "label": "Chime with the LED",
+      "type": "boolean",
+      "default": false
+    },
+    "product": {
+      "label": "Product code (optional)",
+      "description": "For an older Agile version or another Octopus tariff, e.g. COSY-22-12-08.",
+      "type": "string",
+      "default": "",
+      "max_length": 40
+    }
+  }
+}
