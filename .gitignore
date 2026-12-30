@@ -1,0 +1,7 @@
+node_modules
+dist
+.emu
+.DS_Store
+.env*
+.dev.vars
+*.log

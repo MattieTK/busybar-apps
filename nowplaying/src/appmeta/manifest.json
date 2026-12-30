@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.nowplaying",
+  "name": "Now Playing",
+  "version": "0.2.0",
+  "api_version": "27.12.0",
+  "description": "What you're listening to right now, from ListenBrainz or Last.fm scrobbles",
+  "author": "Matt TK"
+}

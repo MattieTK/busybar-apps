@@ -1,0 +1,22 @@
+{ "palette": { "w": "#FFFFFF", "k": "#3A3A3A", "r": "#FF3B30" },
+  "front": [
+    "..wwww.r",
+    ".wwkkww.",
+    "wwkkkkww",
+    "wkwkkwkw",
+    "wwwwwwww",
+    "wkwwwwkw",
+    ".wkwwkw.",
+    "..wwww.." ],
+  "back": [
+    "...wwwww...",
+    "..ww...ww..",
+    ".w..www..w.",
+    "w..wwwww..w",
+    "w...www...w",
+    "ww.......ww",
+    "w.w.....w.w",
+    "w..w...w..w",
+    ".w.ww.ww.w.",
+    "..ww...ww..",
+    "...wwwww..." ] }

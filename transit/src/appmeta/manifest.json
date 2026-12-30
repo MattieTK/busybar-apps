@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.transit",
+  "name": "Transit",
+  "version": "0.2.1",
+  "api_version": "27.12.0",
+  "description": "Next departures for your stop",
+  "author": "Matt TK",
+  "heap_size_kib": 192
+}

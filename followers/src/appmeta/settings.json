@@ -1,0 +1,212 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "source_1": {
+      "label": "Counter 1: source",
+      "type": "enum",
+      "default": "github",
+      "options": [
+        {
+          "value": "github",
+          "label": "GitHub followers"
+        },
+        {
+          "value": "repo",
+          "label": "GitHub repo stars"
+        },
+        {
+          "value": "bsky",
+          "label": "Bluesky"
+        },
+        {
+          "value": "mastodon",
+          "label": "Mastodon"
+        },
+        {
+          "value": "youtube",
+          "label": "YouTube subscribers"
+        },
+        {
+          "value": "npm",
+          "label": "npm downloads"
+        },
+        {
+          "value": "codeberg",
+          "label": "Codeberg"
+        }
+      ]
+    },
+    "account_1": {
+      "label": "Counter 1: account",
+      "description": "Your name there, e.g. octocat, owner/repo, me.bsky.social, me@mastodon.social or @mychannel. Pasting a profile link works too.",
+      "type": "string",
+      "default": "",
+      "max_length": 120
+    },
+    "source_2": {
+      "label": "Counter 2: source",
+      "type": "enum",
+      "default": "bsky",
+      "options": [
+        {
+          "value": "github",
+          "label": "GitHub followers"
+        },
+        {
+          "value": "repo",
+          "label": "GitHub repo stars"
+        },
+        {
+          "value": "bsky",
+          "label": "Bluesky"
+        },
+        {
+          "value": "mastodon",
+          "label": "Mastodon"
+        },
+        {
+          "value": "youtube",
+          "label": "YouTube subscribers"
+        },
+        {
+          "value": "npm",
+          "label": "npm downloads"
+        },
+        {
+          "value": "codeberg",
+          "label": "Codeberg"
+        }
+      ]
+    },
+    "account_2": {
+      "label": "Counter 2: account",
+      "description": "Optional. Same as Counter 1.",
+      "type": "string",
+      "default": "",
+      "max_length": 120
+    },
+    "source_3": {
+      "label": "Counter 3: source",
+      "type": "enum",
+      "default": "mastodon",
+      "options": [
+        {
+          "value": "github",
+          "label": "GitHub followers"
+        },
+        {
+          "value": "repo",
+          "label": "GitHub repo stars"
+        },
+        {
+          "value": "bsky",
+          "label": "Bluesky"
+        },
+        {
+          "value": "mastodon",
+          "label": "Mastodon"
+        },
+        {
+          "value": "youtube",
+          "label": "YouTube subscribers"
+        },
+        {
+          "value": "npm",
+          "label": "npm downloads"
+        },
+        {
+          "value": "codeberg",
+          "label": "Codeberg"
+        }
+      ]
+    },
+    "account_3": {
+      "label": "Counter 3: account",
+      "description": "Optional. Same as Counter 1.",
+      "type": "string",
+      "default": "",
+      "max_length": 120
+    },
+    "source_4": {
+      "label": "Counter 4: source",
+      "type": "enum",
+      "default": "youtube",
+      "options": [
+        {
+          "value": "github",
+          "label": "GitHub followers"
+        },
+        {
+          "value": "repo",
+          "label": "GitHub repo stars"
+        },
+        {
+          "value": "bsky",
+          "label": "Bluesky"
+        },
+        {
+          "value": "mastodon",
+          "label": "Mastodon"
+        },
+        {
+          "value": "youtube",
+          "label": "YouTube subscribers"
+        },
+        {
+          "value": "npm",
+          "label": "npm downloads"
+        },
+        {
+          "value": "codeberg",
+          "label": "Codeberg"
+        }
+      ]
+    },
+    "account_4": {
+      "label": "Counter 4: account",
+      "description": "Optional. Same as Counter 1.",
+      "type": "string",
+      "default": "",
+      "max_length": 120
+    },
+    "rotate_seconds": {
+      "label": "Auto-rotate (seconds)",
+      "description": "0 turns auto-rotate off. OK pauses it.",
+      "type": "integer",
+      "default": 8,
+      "min": 0,
+      "max": 120
+    },
+    "refresh_minutes": {
+      "label": "Refresh every (minutes)",
+      "description": "GitHub allows 60 requests an hour without a token.",
+      "type": "integer",
+      "default": 10,
+      "min": 5,
+      "max": 240
+    },
+    "celebrate": {
+      "label": "Milestone celebrations",
+      "description": "Confetti, chime and LED when a counter passes 100, 200, 500, 1K, 2K, 5K, 10K ...",
+      "type": "boolean",
+      "default": true
+    },
+    "youtube_api_key": {
+      "label": "YouTube API key",
+      "description": "Only for YouTube counters. A YouTube Data API v3 key from console.cloud.google.com.",
+      "type": "string",
+      "default": "",
+      "max_length": 64,
+      "sensitive": true
+    },
+    "github_token": {
+      "label": "GitHub token (optional)",
+      "description": "A fine-grained token with no permissions raises GitHub's limit from 60 to 5000 requests/hour.",
+      "type": "string",
+      "default": "",
+      "max_length": 128,
+      "sensitive": true
+    }
+  }
+}

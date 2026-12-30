@@ -1,0 +1,37 @@
+# Listing for the BUSY Apps Catalog: goes to applications/gg.tk.speedtest/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the released commit
+    subdir: speedtest
+
+category: dev-monitoring
+
+short_description: Test your internet line from your desk and watch the speed draw itself. A computer measures, or the bar alone.
+
+description: |
+  Press **Start** and watch your internet speed draw itself across the screen: download on the left, upload on the right, then ping, jitter and the best and average of your last 24 tests.
+
+  **For your internet line, use the helper.** The bar's own Wi-Fi moves about 4 Mbps, too slow to measure broadband. One small script on a computer in the same network does the measuring, and the bar starts it and shows it live. It needs Node 18 or newer and installs nothing else:
+
+  - Download [speedtest-helper.mjs](https://github.com/MattieTK/busybar-apps/blob/main/speedtest/helper/speedtest-helper.mjs)
+  - Run: node speedtest-helper.mjs --bar <address of your bar>
+
+  It fills in its own address on the bar, so there is nothing to type.
+
+  **Without the helper** the app tests the bar's own Wi-Fi link, and labels the result BAR'S WI-FI.
+
+  **Settings:** helper address, and an automatic test every hour, 6 hours or day while the app is open. A test on a fast line can use about 400 MB.
+
+  **Privacy:** tests run against Cloudflare's public speed test servers. Results stay on the bar, and nothing is sent to the author. Not affiliated with Cloudflare.
+
+controls:
+  start: Run a test
+  encoder: Turn to see speeds, ping and jitter, best and average, and when it was measured
+  back: Exit the app
+
+changelog: First release.
+
+screenshots:
+  - screenshots/front-1.png

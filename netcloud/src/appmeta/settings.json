@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "symbol": {
+      "label": "Symbol",
+      "description": "Yahoo Finance ticker. NET is Cloudflare.",
+      "type": "string",
+      "default": "NET",
+      "min_length": 1,
+      "max_length": 12
+    },
+    "range": {
+      "label": "Chart range",
+      "type": "enum",
+      "default": "1d",
+      "options": [
+        { "value": "1d", "label": "1 day" },
+        { "value": "5d", "label": "5 days" },
+        { "value": "1mo", "label": "1 month" },
+        { "value": "1y", "label": "1 year" }
+      ]
+    },
+    "alert_percent": {
+      "label": "Blink LED on move (%)",
+      "description": "Blink the status LED once when the daily move crosses this size. 0 turns it off.",
+      "type": "integer",
+      "default": 5,
+      "min": 0,
+      "max": 50
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.ticker",
+  "name": "Ticker",
+  "version": "0.2.0",
+  "api_version": "27.12.0",
+  "description": "Live crypto and stock prices with 24h sparklines",
+  "author": "Matt TK",
+  "heap_size_kib": 192
+}

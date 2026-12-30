@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.homeassist",
+  "name": "Home Assistant",
+  "version": "0.2.0",
+  "api_version": "27.12.0",
+  "description": "Glance at and toggle Home Assistant lights, switches, sensors, locks and more",
+  "author": "Matt TK"
+}

@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.bardash",
+  "name": "Bar Dash",
+  "version": "0.2.0",
+  "api_version": "27.12.0",
+  "description": "An endless desk-runner arcade game for the 72x16 strip",
+  "author": "Matt TK"
+}

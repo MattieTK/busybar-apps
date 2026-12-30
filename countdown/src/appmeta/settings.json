@@ -1,0 +1,230 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "auto_events": {
+      "label": "Automatic events",
+      "description": "The weekend, the next holiday and New Year, computed on the device.",
+      "type": "enum",
+      "default": "when_empty",
+      "options": [
+        {
+          "value": "when_empty",
+          "label": "Only when no events are set"
+        },
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    "event_1": {
+      "label": "Event 1",
+      "type": "group",
+      "fields": {
+        "name": {
+          "label": "Name",
+          "description": "Shown on the bar, e.g. Mum's birthday, Tokyo trip, v2 launch.",
+          "type": "string",
+          "default": "",
+          "max_length": 32
+        },
+        "date": {
+          "label": "Date (YYYY-MM-DD)",
+          "description": "For yearly events the year is the first one (used for ages, e.g. a birth year).",
+          "type": "string",
+          "default": "",
+          "max_length": 10
+        },
+        "time": {
+          "label": "Time",
+          "type": "time",
+          "default": "00:00"
+        },
+        "repeat": {
+          "label": "Repeat",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Once"
+            },
+            {
+              "value": "yearly",
+              "label": "Every year (birthdays, anniversaries)"
+            },
+            {
+              "value": "monthly",
+              "label": "Every month (payday)"
+            }
+          ]
+        }
+      }
+    },
+    "event_2": {
+      "label": "Event 2",
+      "type": "group",
+      "fields": {
+        "name": {
+          "label": "Name",
+          "description": "Shown on the bar, e.g. Mum's birthday, Tokyo trip, v2 launch.",
+          "type": "string",
+          "default": "",
+          "max_length": 32
+        },
+        "date": {
+          "label": "Date (YYYY-MM-DD)",
+          "description": "For yearly events the year is the first one (used for ages, e.g. a birth year).",
+          "type": "string",
+          "default": "",
+          "max_length": 10
+        },
+        "time": {
+          "label": "Time",
+          "type": "time",
+          "default": "00:00"
+        },
+        "repeat": {
+          "label": "Repeat",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Once"
+            },
+            {
+              "value": "yearly",
+              "label": "Every year (birthdays, anniversaries)"
+            },
+            {
+              "value": "monthly",
+              "label": "Every month (payday)"
+            }
+          ]
+        }
+      }
+    },
+    "event_3": {
+      "label": "Event 3",
+      "type": "group",
+      "fields": {
+        "name": {
+          "label": "Name",
+          "description": "Shown on the bar, e.g. Mum's birthday, Tokyo trip, v2 launch.",
+          "type": "string",
+          "default": "",
+          "max_length": 32
+        },
+        "date": {
+          "label": "Date (YYYY-MM-DD)",
+          "description": "For yearly events the year is the first one (used for ages, e.g. a birth year).",
+          "type": "string",
+          "default": "",
+          "max_length": 10
+        },
+        "time": {
+          "label": "Time",
+          "type": "time",
+          "default": "00:00"
+        },
+        "repeat": {
+          "label": "Repeat",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Once"
+            },
+            {
+              "value": "yearly",
+              "label": "Every year (birthdays, anniversaries)"
+            },
+            {
+              "value": "monthly",
+              "label": "Every month (payday)"
+            }
+          ]
+        }
+      }
+    },
+    "event_4": {
+      "label": "Event 4",
+      "type": "group",
+      "fields": {
+        "name": {
+          "label": "Name",
+          "description": "Shown on the bar, e.g. Mum's birthday, Tokyo trip, v2 launch.",
+          "type": "string",
+          "default": "",
+          "max_length": 32
+        },
+        "date": {
+          "label": "Date (YYYY-MM-DD)",
+          "description": "For yearly events the year is the first one (used for ages, e.g. a birth year).",
+          "type": "string",
+          "default": "",
+          "max_length": 10
+        },
+        "time": {
+          "label": "Time",
+          "type": "time",
+          "default": "00:00"
+        },
+        "repeat": {
+          "label": "Repeat",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Once"
+            },
+            {
+              "value": "yearly",
+              "label": "Every year (birthdays, anniversaries)"
+            },
+            {
+              "value": "monthly",
+              "label": "Every month (payday)"
+            }
+          ]
+        }
+      }
+    },
+    "after_event": {
+      "label": "After a one-off event",
+      "type": "enum",
+      "default": "since",
+      "options": [
+        {
+          "value": "since",
+          "label": "Show days since"
+        },
+        {
+          "value": "hide",
+          "label": "Hide it"
+        }
+      ]
+    },
+    "cycle_seconds": {
+      "label": "Auto-cycle events (seconds)",
+      "description": "0 = stay on the soonest event. Start toggles cycling.",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 60
+    },
+    "clock_24h": {
+      "label": "24-hour clock",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

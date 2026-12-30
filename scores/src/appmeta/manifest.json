@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "gg.tk.scores",
+  "name": "Scores",
+  "version": "0.2.0",
+  "api_version": "27.12.0",
+  "description": "Live sports scores at a glance",
+  "author": "Matt TK",
+  "heap_size_kib": 192
+}

@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "topic": {
+      "label": "Topic",
+      "description": "ntfy topic to watch. Topics are public: anyone who knows the name can read and post, so pick something unguessable. Leave empty to use a random private topic that the bar generates and shows on screen.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "server": {
+      "label": "Server",
+      "description": "ntfy server URL. Use your own for self-hosted ntfy.",
+      "type": "string",
+      "default": "https://ntfy.sh",
+      "max_length": 128
+    },
+    "token": {
+      "label": "Access token",
+      "description": "Optional. An ntfy access token (tk_...) or user:password for protected topics.",
+      "type": "string",
+      "default": "",
+      "max_length": 128,
+      "sensitive": true
+    },
+    "poll_seconds": {
+      "label": "Check every (seconds)",
+      "type": "integer",
+      "default": 15,
+      "min": 5,
+      "max": 300,
+      "step": 5
+    },
+    "chime": {
+      "label": "Chime on new message",
+      "description": "Plays a short sound for messages with default priority or higher.",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

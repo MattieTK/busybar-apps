@@ -1,0 +1,22 @@
+{ "palette": { "O": "#FF7A1A", "W": "#FFFFFF", "w": "#C4C4D0", "B": "#2E9BFF", "R": "#FF4A1A", "Y": "#FFD23C" },
+  "front": [
+    "........",
+    "..OO....",
+    "...WWW..",
+    "YRWWBWOO",
+    "YRwwBwOO",
+    "...www..",
+    "..OO....",
+    "........" ],
+  "back": [
+    "...........",
+    "..OOO......",
+    "...OOO.....",
+    "...WWWWW...",
+    ".RWWWWBWWO.",
+    "YYWWWBBBWOO",
+    ".RwwwwBwwO.",
+    "...wwwww...",
+    "...OOO.....",
+    "..OOO......",
+    "..........." ] }

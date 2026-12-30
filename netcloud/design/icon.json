@@ -1,0 +1,22 @@
+{ "palette": { "O": "#F38020", "Y": "#FBAD41" },
+  "front": [
+    "........",
+    "...OOO..",
+    "..OOOOO.",
+    ".OOOOOO.",
+    "OOOOOOYY",
+    "OOOOOOYY",
+    "OOOOOOOY",
+    "........" ],
+  "back": [
+    "...........",
+    "...........",
+    ".....OOO...",
+    "...OOOOOO..",
+    "..OOOOOOO..",
+    ".OOOOOOOOYY",
+    "OOOOOOOOYYY",
+    "OOOOOOOOYYY",
+    "OOOOOOOOOYY",
+    "...........",
+    "..........." ] }

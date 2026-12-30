@@ -1,0 +1,101 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "stop_1": {
+      "label": "Stop 1",
+      "description": "Station name (e.g. Brixton), or the 5-digit code on a bus stop sign. A NaPTAN id works too.",
+      "type": "string",
+      "default": "",
+      "max_length": 48
+    },
+    "lines_1": {
+      "label": "Stop 1: lines",
+      "description": "Optional comma-separated line filter, e.g. victoria,central or 25,N25.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "towards_1": {
+      "label": "Stop 1: towards",
+      "description": "Optional direction filter: words in the destination or platform, e.g. Brixton or Southbound (comma = any).",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "walk_1": {
+      "label": "Stop 1: walk (minutes)",
+      "description": "Your walk to this stop. Departures you can't make are greyed; 'leave now' is green. 0 = off.",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 60
+    },
+    "stop_2": {
+      "label": "Stop 2",
+      "description": "Optional. Same as Stop 1.",
+      "type": "string",
+      "default": "",
+      "max_length": 48
+    },
+    "lines_2": {
+      "label": "Stop 2: lines",
+      "description": "Optional comma-separated line filter, e.g. victoria,central or 25,N25.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "towards_2": {
+      "label": "Stop 2: towards",
+      "description": "Optional direction filter: words in the destination or platform, e.g. Brixton or Southbound (comma = any).",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "walk_2": {
+      "label": "Stop 2: walk (minutes)",
+      "description": "Your walk to this stop. Departures you can't make are greyed; 'leave now' is green. 0 = off.",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 60
+    },
+    "stop_3": {
+      "label": "Stop 3",
+      "description": "Optional. Same as Stop 1.",
+      "type": "string",
+      "default": "",
+      "max_length": 48
+    },
+    "lines_3": {
+      "label": "Stop 3: lines",
+      "description": "Optional comma-separated line filter, e.g. victoria,central or 25,N25.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "towards_3": {
+      "label": "Stop 3: towards",
+      "description": "Optional direction filter: words in the destination or platform, e.g. Brixton or Southbound (comma = any).",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "walk_3": {
+      "label": "Stop 3: walk (minutes)",
+      "description": "Your walk to this stop. Departures you can't make are greyed; 'leave now' is green. 0 = off.",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 60
+    },
+    "app_key": {
+      "label": "TfL app key (optional)",
+      "description": "Only needed for heavy use; get one free at api-portal.tfl.gov.uk.",
+      "type": "string",
+      "default": "",
+      "max_length": 64,
+      "sensitive": true
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "base_url": {
+      "label": "Home Assistant URL",
+      "description": "e.g. http://192.168.1.10:8123 or your Nabu Casa https URL. Use the IP address: .local names may not resolve on the bar.",
+      "type": "string",
+      "default": "",
+      "max_length": 128
+    },
+    "token": {
+      "label": "Long-lived access token",
+      "description": "Create one in Home Assistant: your profile > Security > Long-lived access tokens.",
+      "type": "string",
+      "default": "",
+      "max_length": 255,
+      "sensitive": true
+    },
+    "entities": {
+      "label": "Entities",
+      "description": "Up to 6 entity ids, comma-separated, e.g. light.desk,sensor.outdoor_temperature,lock.front_door",
+      "type": "string",
+      "default": "sun.sun",
+      "max_length": 255
+    },
+    "poll_seconds": {
+      "label": "Refresh every (seconds)",
+      "type": "integer",
+      "default": 10,
+      "min": 5,
+      "max": 120,
+      "step": 5
+    },
+    "confirm": {
+      "label": "Confirm locks and garage doors",
+      "description": "Unlocking a lock or opening/closing a garage door needs a second OK press.",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

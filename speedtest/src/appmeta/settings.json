@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "helper": {
+      "label": "Helper address",
+      "description": "Address of the computer running speedtest-helper.mjs, e.g. 192.168.0.10. The helper fills this in for you. Empty: the bar tests its own Wi-Fi link, about 4 Mbps at most.",
+      "type": "string",
+      "default": "",
+      "max_length": 80
+    },
+    "repeat": {
+      "label": "Test automatically",
+      "description": "While the app is open. With a helper on a fast line, one test can use about 400 MB.",
+      "type": "enum",
+      "default": "off",
+      "options": [
+        { "value": "off", "label": "Off" },
+        { "value": "1", "label": "Every hour" },
+        { "value": "6", "label": "Every 6 hours" },
+        { "value": "24", "label": "Every day" }
+      ]
+    }
+  }
+}

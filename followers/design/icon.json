@@ -1,0 +1,22 @@
+{ "palette": { "w": "#FFFFFF", "g": "#34C759" },
+  "front": [
+    "......g.",
+    "..ww.ggg",
+    ".wwww.g.",
+    ".wwww...",
+    "..ww....",
+    ".wwwww..",
+    "wwwwwww.",
+    "wwwwwww." ],
+  "back": [
+    ".........w.",
+    "...www..www",
+    "..wwwww..w.",
+    "..wwwww....",
+    "..wwwww....",
+    "...www.....",
+    "...........",
+    ".wwwwwww...",
+    "wwwwwwwww..",
+    "wwwwwwwww..",
+    "wwwwwwwww.." ] }

@@ -1,0 +1,22 @@
+{ "palette": { "r": "#DC241F", "c": "#64D2FF", "y": "#FFD300", "w": "#FFFFFF" },
+  "front": [
+    ".rrrrrr.",
+    "rccrrccr",
+    "rccrrccr",
+    "rrrrrrrr",
+    "ryrrrryr",
+    "rrrrrrrr",
+    ".r....r.",
+    "r......r" ],
+  "back": [
+    "..wwwwwww..",
+    ".w.......w.",
+    ".w.ww.ww.w.",
+    ".w.ww.ww.w.",
+    ".w.......w.",
+    ".wwwwwwwww.",
+    ".w.w...w.w.",
+    ".wwwwwwwww.",
+    "..w.....w..",
+    ".w.......w.",
+    "w.........w" ] }

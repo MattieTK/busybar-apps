@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "source": {
+      "label": "Source",
+      "description": "Where your listening is scrobbled. Spotify, Apple Music and most players can scrobble to both.",
+      "type": "enum",
+      "default": "listenbrainz",
+      "options": [
+        { "value": "listenbrainz", "label": "ListenBrainz (no key needed)" },
+        { "value": "lastfm", "label": "Last.fm" }
+      ]
+    },
+    "username": {
+      "label": "Username",
+      "description": "Your ListenBrainz or Last.fm username.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "lastfm_api_key": {
+      "label": "Last.fm API key",
+      "description": "Only for Last.fm. Create a free key at last.fm/api/account/create.",
+      "type": "string",
+      "default": "",
+      "max_length": 64,
+      "sensitive": true
+    },
+    "poll_seconds": {
+      "label": "Check every (seconds)",
+      "type": "integer",
+      "default": 15,
+      "min": 10,
+      "max": 300,
+      "step": 5
+    }
+  }
+}

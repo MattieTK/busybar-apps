@@ -1,0 +1,591 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "city_1": {
+      "label": "City 1",
+      "type": "enum",
+      "default": "san_francisco",
+      "options": [
+        {
+          "value": "honolulu",
+          "label": "Honolulu (UTC-10)"
+        },
+        {
+          "value": "anchorage",
+          "label": "Anchorage (UTC-9, DST)"
+        },
+        {
+          "value": "san_francisco",
+          "label": "San Francisco / Los Angeles (UTC-8, DST)"
+        },
+        {
+          "value": "denver",
+          "label": "Denver (UTC-7, DST)"
+        },
+        {
+          "value": "chicago",
+          "label": "Chicago / Dallas (UTC-6, DST)"
+        },
+        {
+          "value": "mexico_city",
+          "label": "Mexico City (UTC-6)"
+        },
+        {
+          "value": "new_york",
+          "label": "New York / Toronto (UTC-5, DST)"
+        },
+        {
+          "value": "santiago",
+          "label": "Santiago (UTC-4, DST)"
+        },
+        {
+          "value": "st_johns",
+          "label": "St. John's (UTC-3:30, DST)"
+        },
+        {
+          "value": "sao_paulo",
+          "label": "Sao Paulo (UTC-3)"
+        },
+        {
+          "value": "utc",
+          "label": "UTC (no daylight saving)"
+        },
+        {
+          "value": "london",
+          "label": "London (UTC, DST)"
+        },
+        {
+          "value": "lagos",
+          "label": "Lagos (UTC+1)"
+        },
+        {
+          "value": "berlin",
+          "label": "Berlin / Paris / Madrid (UTC+1, DST)"
+        },
+        {
+          "value": "athens",
+          "label": "Athens (UTC+2, DST)"
+        },
+        {
+          "value": "cairo",
+          "label": "Cairo (UTC+2, DST)"
+        },
+        {
+          "value": "johannesburg",
+          "label": "Johannesburg (UTC+2)"
+        },
+        {
+          "value": "istanbul",
+          "label": "Istanbul (UTC+3)"
+        },
+        {
+          "value": "moscow",
+          "label": "Moscow (UTC+3)"
+        },
+        {
+          "value": "nairobi",
+          "label": "Nairobi (UTC+3)"
+        },
+        {
+          "value": "dubai",
+          "label": "Dubai / Abu Dhabi (UTC+4)"
+        },
+        {
+          "value": "mumbai",
+          "label": "Mumbai / Delhi / Bengaluru (UTC+5:30)"
+        },
+        {
+          "value": "kathmandu",
+          "label": "Kathmandu (UTC+5:45)"
+        },
+        {
+          "value": "bangkok",
+          "label": "Bangkok (UTC+7)"
+        },
+        {
+          "value": "singapore",
+          "label": "Singapore (UTC+8)"
+        },
+        {
+          "value": "shanghai",
+          "label": "Shanghai / Beijing / Hong Kong (UTC+8)"
+        },
+        {
+          "value": "tokyo",
+          "label": "Tokyo / Seoul (UTC+9)"
+        },
+        {
+          "value": "adelaide",
+          "label": "Adelaide (UTC+9:30, DST)"
+        },
+        {
+          "value": "sydney",
+          "label": "Sydney / Melbourne (UTC+10, DST)"
+        },
+        {
+          "value": "auckland",
+          "label": "Auckland (UTC+12, DST)"
+        },
+        {
+          "value": "here",
+          "label": "This BUSY Bar's time zone"
+        }
+      ]
+    },
+    "city_2": {
+      "label": "City 2",
+      "type": "enum",
+      "default": "new_york",
+      "options": [
+        {
+          "value": "honolulu",
+          "label": "Honolulu (UTC-10)"
+        },
+        {
+          "value": "anchorage",
+          "label": "Anchorage (UTC-9, DST)"
+        },
+        {
+          "value": "san_francisco",
+          "label": "San Francisco / Los Angeles (UTC-8, DST)"
+        },
+        {
+          "value": "denver",
+          "label": "Denver (UTC-7, DST)"
+        },
+        {
+          "value": "chicago",
+          "label": "Chicago / Dallas (UTC-6, DST)"
+        },
+        {
+          "value": "mexico_city",
+          "label": "Mexico City (UTC-6)"
+        },
+        {
+          "value": "new_york",
+          "label": "New York / Toronto (UTC-5, DST)"
+        },
+        {
+          "value": "santiago",
+          "label": "Santiago (UTC-4, DST)"
+        },
+        {
+          "value": "st_johns",
+          "label": "St. John's (UTC-3:30, DST)"
+        },
+        {
+          "value": "sao_paulo",
+          "label": "Sao Paulo (UTC-3)"
+        },
+        {
+          "value": "utc",
+          "label": "UTC (no daylight saving)"
+        },
+        {
+          "value": "london",
+          "label": "London (UTC, DST)"
+        },
+        {
+          "value": "lagos",
+          "label": "Lagos (UTC+1)"
+        },
+        {
+          "value": "berlin",
+          "label": "Berlin / Paris / Madrid (UTC+1, DST)"
+        },
+        {
+          "value": "athens",
+          "label": "Athens (UTC+2, DST)"
+        },
+        {
+          "value": "cairo",
+          "label": "Cairo (UTC+2, DST)"
+        },
+        {
+          "value": "johannesburg",
+          "label": "Johannesburg (UTC+2)"
+        },
+        {
+          "value": "istanbul",
+          "label": "Istanbul (UTC+3)"
+        },
+        {
+          "value": "moscow",
+          "label": "Moscow (UTC+3)"
+        },
+        {
+          "value": "nairobi",
+          "label": "Nairobi (UTC+3)"
+        },
+        {
+          "value": "dubai",
+          "label": "Dubai / Abu Dhabi (UTC+4)"
+        },
+        {
+          "value": "mumbai",
+          "label": "Mumbai / Delhi / Bengaluru (UTC+5:30)"
+        },
+        {
+          "value": "kathmandu",
+          "label": "Kathmandu (UTC+5:45)"
+        },
+        {
+          "value": "bangkok",
+          "label": "Bangkok (UTC+7)"
+        },
+        {
+          "value": "singapore",
+          "label": "Singapore (UTC+8)"
+        },
+        {
+          "value": "shanghai",
+          "label": "Shanghai / Beijing / Hong Kong (UTC+8)"
+        },
+        {
+          "value": "tokyo",
+          "label": "Tokyo / Seoul (UTC+9)"
+        },
+        {
+          "value": "adelaide",
+          "label": "Adelaide (UTC+9:30, DST)"
+        },
+        {
+          "value": "sydney",
+          "label": "Sydney / Melbourne (UTC+10, DST)"
+        },
+        {
+          "value": "auckland",
+          "label": "Auckland (UTC+12, DST)"
+        },
+        {
+          "value": "here",
+          "label": "This BUSY Bar's time zone"
+        },
+        {
+          "value": "none",
+          "label": "(none)"
+        }
+      ]
+    },
+    "city_3": {
+      "label": "City 3",
+      "type": "enum",
+      "default": "london",
+      "options": [
+        {
+          "value": "honolulu",
+          "label": "Honolulu (UTC-10)"
+        },
+        {
+          "value": "anchorage",
+          "label": "Anchorage (UTC-9, DST)"
+        },
+        {
+          "value": "san_francisco",
+          "label": "San Francisco / Los Angeles (UTC-8, DST)"
+        },
+        {
+          "value": "denver",
+          "label": "Denver (UTC-7, DST)"
+        },
+        {
+          "value": "chicago",
+          "label": "Chicago / Dallas (UTC-6, DST)"
+        },
+        {
+          "value": "mexico_city",
+          "label": "Mexico City (UTC-6)"
+        },
+        {
+          "value": "new_york",
+          "label": "New York / Toronto (UTC-5, DST)"
+        },
+        {
+          "value": "santiago",
+          "label": "Santiago (UTC-4, DST)"
+        },
+        {
+          "value": "st_johns",
+          "label": "St. John's (UTC-3:30, DST)"
+        },
+        {
+          "value": "sao_paulo",
+          "label": "Sao Paulo (UTC-3)"
+        },
+        {
+          "value": "utc",
+          "label": "UTC (no daylight saving)"
+        },
+        {
+          "value": "london",
+          "label": "London (UTC, DST)"
+        },
+        {
+          "value": "lagos",
+          "label": "Lagos (UTC+1)"
+        },
+        {
+          "value": "berlin",
+          "label": "Berlin / Paris / Madrid (UTC+1, DST)"
+        },
+        {
+          "value": "athens",
+          "label": "Athens (UTC+2, DST)"
+        },
+        {
+          "value": "cairo",
+          "label": "Cairo (UTC+2, DST)"
+        },
+        {
+          "value": "johannesburg",
+          "label": "Johannesburg (UTC+2)"
+        },
+        {
+          "value": "istanbul",
+          "label": "Istanbul (UTC+3)"
+        },
+        {
+          "value": "moscow",
+          "label": "Moscow (UTC+3)"
+        },
+        {
+          "value": "nairobi",
+          "label": "Nairobi (UTC+3)"
+        },
+        {
+          "value": "dubai",
+          "label": "Dubai / Abu Dhabi (UTC+4)"
+        },
+        {
+          "value": "mumbai",
+          "label": "Mumbai / Delhi / Bengaluru (UTC+5:30)"
+        },
+        {
+          "value": "kathmandu",
+          "label": "Kathmandu (UTC+5:45)"
+        },
+        {
+          "value": "bangkok",
+          "label": "Bangkok (UTC+7)"
+        },
+        {
+          "value": "singapore",
+          "label": "Singapore (UTC+8)"
+        },
+        {
+          "value": "shanghai",
+          "label": "Shanghai / Beijing / Hong Kong (UTC+8)"
+        },
+        {
+          "value": "tokyo",
+          "label": "Tokyo / Seoul (UTC+9)"
+        },
+        {
+          "value": "adelaide",
+          "label": "Adelaide (UTC+9:30, DST)"
+        },
+        {
+          "value": "sydney",
+          "label": "Sydney / Melbourne (UTC+10, DST)"
+        },
+        {
+          "value": "auckland",
+          "label": "Auckland (UTC+12, DST)"
+        },
+        {
+          "value": "here",
+          "label": "This BUSY Bar's time zone"
+        },
+        {
+          "value": "none",
+          "label": "(none)"
+        }
+      ]
+    },
+    "city_4": {
+      "label": "City 4",
+      "type": "enum",
+      "default": "tokyo",
+      "options": [
+        {
+          "value": "honolulu",
+          "label": "Honolulu (UTC-10)"
+        },
+        {
+          "value": "anchorage",
+          "label": "Anchorage (UTC-9, DST)"
+        },
+        {
+          "value": "san_francisco",
+          "label": "San Francisco / Los Angeles (UTC-8, DST)"
+        },
+        {
+          "value": "denver",
+          "label": "Denver (UTC-7, DST)"
+        },
+        {
+          "value": "chicago",
+          "label": "Chicago / Dallas (UTC-6, DST)"
+        },
+        {
+          "value": "mexico_city",
+          "label": "Mexico City (UTC-6)"
+        },
+        {
+          "value": "new_york",
+          "label": "New York / Toronto (UTC-5, DST)"
+        },
+        {
+          "value": "santiago",
+          "label": "Santiago (UTC-4, DST)"
+        },
+        {
+          "value": "st_johns",
+          "label": "St. John's (UTC-3:30, DST)"
+        },
+        {
+          "value": "sao_paulo",
+          "label": "Sao Paulo (UTC-3)"
+        },
+        {
+          "value": "utc",
+          "label": "UTC (no daylight saving)"
+        },
+        {
+          "value": "london",
+          "label": "London (UTC, DST)"
+        },
+        {
+          "value": "lagos",
+          "label": "Lagos (UTC+1)"
+        },
+        {
+          "value": "berlin",
+          "label": "Berlin / Paris / Madrid (UTC+1, DST)"
+        },
+        {
+          "value": "athens",
+          "label": "Athens (UTC+2, DST)"
+        },
+        {
+          "value": "cairo",
+          "label": "Cairo (UTC+2, DST)"
+        },
+        {
+          "value": "johannesburg",
+          "label": "Johannesburg (UTC+2)"
+        },
+        {
+          "value": "istanbul",
+          "label": "Istanbul (UTC+3)"
+        },
+        {
+          "value": "moscow",
+          "label": "Moscow (UTC+3)"
+        },
+        {
+          "value": "nairobi",
+          "label": "Nairobi (UTC+3)"
+        },
+        {
+          "value": "dubai",
+          "label": "Dubai / Abu Dhabi (UTC+4)"
+        },
+        {
+          "value": "mumbai",
+          "label": "Mumbai / Delhi / Bengaluru (UTC+5:30)"
+        },
+        {
+          "value": "kathmandu",
+          "label": "Kathmandu (UTC+5:45)"
+        },
+        {
+          "value": "bangkok",
+          "label": "Bangkok (UTC+7)"
+        },
+        {
+          "value": "singapore",
+          "label": "Singapore (UTC+8)"
+        },
+        {
+          "value": "shanghai",
+          "label": "Shanghai / Beijing / Hong Kong (UTC+8)"
+        },
+        {
+          "value": "tokyo",
+          "label": "Tokyo / Seoul (UTC+9)"
+        },
+        {
+          "value": "adelaide",
+          "label": "Adelaide (UTC+9:30, DST)"
+        },
+        {
+          "value": "sydney",
+          "label": "Sydney / Melbourne (UTC+10, DST)"
+        },
+        {
+          "value": "auckland",
+          "label": "Auckland (UTC+12, DST)"
+        },
+        {
+          "value": "here",
+          "label": "This BUSY Bar's time zone"
+        },
+        {
+          "value": "none",
+          "label": "(none)"
+        }
+      ]
+    },
+    "clock": {
+      "label": "Clock",
+      "type": "enum",
+      "default": "24h",
+      "options": [
+        {
+          "value": "24h",
+          "label": "24-hour (14:05)"
+        },
+        {
+          "value": "12h",
+          "label": "12-hour (2:05p)"
+        }
+      ]
+    },
+    "view": {
+      "label": "Start in view",
+      "type": "enum",
+      "default": "pair",
+      "options": [
+        {
+          "value": "single",
+          "label": "One city, large"
+        },
+        {
+          "value": "pair",
+          "label": "Two cities"
+        },
+        {
+          "value": "grid",
+          "label": "All four cities"
+        }
+      ]
+    },
+    "work_start": {
+      "label": "Work day starts (hour)",
+      "description": "Times inside working hours (Mon-Fri, city-local) are green.",
+      "type": "integer",
+      "default": 9,
+      "min": 0,
+      "max": 23
+    },
+    "work_end": {
+      "label": "Work day ends (hour)",
+      "type": "integer",
+      "default": 17,
+      "min": 1,
+      "max": 24
+    }
+  }
+}

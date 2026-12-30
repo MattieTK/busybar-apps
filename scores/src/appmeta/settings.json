@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "league": {
+      "label": "League",
+      "type": "enum",
+      "default": "soccer/eng.1",
+      "options": [
+        { "value": "soccer/eng.1", "label": "Premier League" },
+        { "value": "soccer/eng.2", "label": "EFL Championship" },
+        { "value": "soccer/uefa.champions", "label": "Champions League" },
+        { "value": "soccer/uefa.europa", "label": "Europa League" },
+        { "value": "soccer/esp.1", "label": "LaLiga" },
+        { "value": "soccer/ger.1", "label": "Bundesliga" },
+        { "value": "soccer/ita.1", "label": "Serie A" },
+        { "value": "soccer/fra.1", "label": "Ligue 1" },
+        { "value": "soccer/sco.1", "label": "Scottish Premiership" },
+        { "value": "soccer/usa.1", "label": "MLS" },
+        { "value": "football/nfl", "label": "NFL" },
+        { "value": "basketball/nba", "label": "NBA" },
+        { "value": "basketball/wnba", "label": "WNBA" },
+        { "value": "baseball/mlb", "label": "MLB" },
+        { "value": "hockey/nhl", "label": "NHL" }
+      ]
+    },
+    "teams": {
+      "label": "My teams",
+      "description": "Optional. Comma-separated team abbreviations (e.g. ARS,LIV or KC,PHI). Their games are shown first and underlined; a goal flashes the LED.",
+      "type": "string",
+      "default": "",
+      "max_length": 64
+    },
+    "only_my_teams": {
+      "label": "Only my teams",
+      "description": "Hide games that don't involve one of My teams.",
+      "type": "boolean",
+      "default": false
+    },
+    "rotate_seconds": {
+      "label": "Auto-rotate (seconds)",
+      "description": "Cycle through today's games. 0 turns auto-rotate off.",
+      "type": "integer",
+      "default": 8,
+      "min": 0,
+      "max": 120
+    },
+    "clock_24h": {
+      "label": "24-hour clock",
+      "type": "boolean",
+      "default": true
+    },
+    "custom_league": {
+      "label": "Other league (advanced)",
+      "description": "Optional ESPN sport/league path that overrides League, e.g. soccer/ned.1 or soccer/por.1.",
+      "type": "string",
+      "default": "",
+      "max_length": 40
+    }
+  }
+}

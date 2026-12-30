@@ -1,0 +1,22 @@
+{ "palette": { "b": "#41BDF5", "w": "#FFFFFF", "y": "#FFD60A" },
+  "front": [
+    "...bb...",
+    "..bbbb..",
+    ".bbbbbb.",
+    "bbbbbbbb",
+    ".bbyybb.",
+    ".bbyybb.",
+    ".bbbbbb.",
+    "........" ],
+  "back": [
+    ".....w.....",
+    "....www....",
+    "...wwwww...",
+    "..wwwwwww..",
+    ".wwwwwwwww.",
+    "wwwwwwwwwww",
+    ".www...www.",
+    ".www...www.",
+    ".www...www.",
+    ".wwwwwwwww.",
+    "..........." ] }

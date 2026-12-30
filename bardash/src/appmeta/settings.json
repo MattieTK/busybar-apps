@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "difficulty": {
+      "label": "Difficulty",
+      "description": "How fast the desk scrolls and speeds up. Each difficulty keeps its own best score.",
+      "type": "enum",
+      "default": "normal",
+      "options": [
+        { "value": "chill", "label": "Chill" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "hard", "label": "Hard" }
+      ]
+    },
+    "sound": {
+      "label": "Chime on a new best",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

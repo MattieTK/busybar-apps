@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "crypto": {
+      "label": "Crypto (CoinGecko ids)",
+      "description": "Comma-separated CoinGecko coin ids, e.g. bitcoin,ethereum,solana. Leave empty for none.",
+      "type": "string",
+      "default": "bitcoin,ethereum,solana",
+      "max_length": 128
+    },
+    "stocks": {
+      "label": "Stocks (tickers)",
+      "description": "Comma-separated Yahoo Finance symbols, e.g. AAPL,NVDA,^GSPC. Leave empty for none.",
+      "type": "string",
+      "default": "AAPL,NVDA,^GSPC",
+      "max_length": 128
+    },
+    "currency": {
+      "label": "Crypto currency",
+      "type": "enum",
+      "default": "usd",
+      "options": [
+        { "value": "usd", "label": "USD" },
+        { "value": "eur", "label": "EUR" },
+        { "value": "gbp", "label": "GBP" },
+        { "value": "btc", "label": "BTC" }
+      ]
+    },
+    "rotate_seconds": {
+      "label": "Auto-rotate (seconds)",
+      "description": "0 turns auto-rotate off.",
+      "type": "integer",
+      "default": 8,
+      "min": 0,
+      "max": 60
+    },
+    "refresh_minutes": {
+      "label": "Refresh every (minutes)",
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 60
+    }
+  }
+}
