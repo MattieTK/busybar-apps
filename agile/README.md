@@ -8,14 +8,16 @@ cheapest time to run the dishwasher or charge the car. No account and no API key
 ![the cheapest two hours](design/screenshots/best.png)
 ![a day](design/screenshots/day.png)
 ![a negative price](design/screenshots/negative.png)
+![a reminder](design/screenshots/reminder.png)
 
 The bars behind the numbers are the half-hours from now to the last published one, each in the colour of its price:
 
 | Colour | Price per kWh |
 |---|---|
-| blue | 0p or less: you are paid to use power |
+| cyan, and the whole screen turns blue | 0p or less: you are paid to use power |
 | green | cheap: under 15p |
-| yellow, orange | in between |
+| violet, with white digits | ordinary |
+| pink | above the middle of the two limits |
 | red | expensive: 35p or more |
 
 Both limits are settings.
@@ -43,7 +45,7 @@ day's lowest and highest with their times.
 |---|---|
 | Wheel | Step through half-hours / choose how long it runs / today or tomorrow |
 | OK | Next view |
-| Start | Remind me at the time on screen: a bell appears, and at that time the bar chimes and shows START NOW. Again: cancel |
+| Start | Remind me at the time on screen: a bell appears, and at that time the bar chimes and shows START. Again: cancel |
 | Back | Quit |
 
 Reminders only go off while the app is open.
@@ -75,11 +77,11 @@ Times are UK time, whatever time zone the bar is set to, including the two days 
 The tariff codes are built in (`src/tariff.ts`). When Octopus replaces Agile with a new version, the product code setting
 covers the time until an update.
 
-Not affiliated with Octopus Energy.
+Not affiliated with Octopus Energy. The little octopus is original pixel art; their logo is their trademark.
 
 ## Test
 
 ```sh
 npm test                                                                  # time and price logic
-MOCK=negative node ../emulator/emu.mjs . --mock test/mock-octopus.mjs     # or morning, flat, none, 404, 500
+MOCK=negative node ../emulator/emu.mjs . --mock test/mock-octopus.mjs     # or morning, flat, none, 404, 500, slow
 ```

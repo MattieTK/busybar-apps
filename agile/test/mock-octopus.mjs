@@ -5,7 +5,8 @@ const SLOT = 1_800_000, DAY = 48;
 const mode = process.env.MOCK ?? "normal";
 const shape = [14, 12, 11, 10, 9, 8, 7, 6, 6, 7, 9, 12, 16, 20, 24, 26, 25, 23, 21, 19, 17, 15, 14, 13, 13, 14, 15, 17, 19, 22, 26, 31, 41, 44, 47, 46, 43, 39, 29, 27, 25, 24, 22, 21, 19, 18, 17, 15];
 
-export default function mock(url) {
+export default async function mock(url) {
+  if (mode === "slow") await new Promise((r) => setTimeout(r, 3000));
   const u = new URL(url);
   if (u.hostname !== "api.octopus.energy") return null;
   if (u.pathname.includes("grid-supply-points")) {

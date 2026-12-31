@@ -17,9 +17,9 @@ import { toast as drawToast } from "@shared/look";
 import { Screen } from "@shared/screen";
 import { bool, loadSettings, num, str, watchSettings } from "@shared/settings";
 import { ascii } from "@shared/text";
-import { loading, message } from "@shared/ui";
+import { message } from "@shared/ui";
 import { drawBack } from "./back.ts";
-import { drawFront, drawReminder } from "./front.ts";
+import { drawFront, drawLoading, drawReminder } from "./front.ts";
 import { best, endOf, levelOf, priceAt } from "./plan.ts";
 import { COLOR, LENGTHS, VIEWS, type Reminder, type State, type View } from "./state.ts";
 import { fetchPrices, PRODUCTS, regionOf, SLOT, UserError, type Prices } from "./tariff.ts";
@@ -55,7 +55,7 @@ function draw(f: Frame): void {
   const s = state;
   if (s && ringing) { drawReminder(f, s, ringing); return; }
   if (!s || priceAt(s.prices, s.now) === null) {
-    if (!error) loading(f, "Agile prices");
+    if (!error) drawLoading(f);
     else if (fixable) message(f, error, "Change it in the app's settings");
     else message(f, "No prices", error);
     return;

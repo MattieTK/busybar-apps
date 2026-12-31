@@ -27,5 +27,8 @@ export interface State {
   reminder: Reminder | null;
 }
 
-/** One colour per price level, used for everything that shows a price. */
-export const COLOR: Record<Level, string> = { free: "#2F9BFF", cheap: "#30D158", fair: "#FFD60A", high: "#FF8A1F", dear: "#FF3B30" };
+/**
+ * One colour per price level, used for everything that shows a price. An ordinary price is as violet as the
+ * screen behind it; the ones worth acting on stand out.
+ */
+export const COLOR: Record<Level, string> = { free: "#60F0F8", cheap: "#2BE38B", fair: "#9A5CFF", high: "#FF48D8", dear: "#FF3040" };
