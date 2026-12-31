@@ -1,0 +1,34 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.bardash/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: bardash
+
+category: games
+
+short_description: "An endless runner on a desk: help a sticky note hop over mugs and staplers and slide under paper planes."
+
+description: |
+  Stickie is a sticky note with little legs, running along your desk. Hop over coffee mugs, staplers, pencil cups and cables, and slide under the paper planes. The desk gets faster the longer you last.
+
+  - Tap **Start** for a small hop, hold it for a high one.
+  - Hold **OK** to slide, or to drop fast while in the air.
+  - Three difficulties, each with its own best score. Beat it for confetti.
+
+  **Privacy:** it works offline and sends nothing anywhere. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+controls:
+  start: "Jump; hold for a higher jump"
+  encoder: "Pause"
+  ok: "Hold to slide, or to drop fast in the air"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png
+  - catalog/front-3.png
+  - catalog/front-4.png

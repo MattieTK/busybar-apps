@@ -70,6 +70,9 @@ in `localStorage`. On the bar the first lookup of an interchange took about 13 s
   device clock and counts down locally (repaint every 5 s; only changed text is sent). Errors back off
   15 s ... 5 min; an unknown stop/line (HTTP 404) retries every 5 min.
 
+Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and
+database rights 2019. Not affiliated with or endorsed by TfL.
+
 ## Other providers
 
 The screen talks to a small `Provider` interface (`src/provider.ts`: `departures()`, `status()`,

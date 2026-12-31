@@ -1,0 +1,40 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.nowplaying/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: nowplaying
+
+category: music
+
+short_description: "The track you are playing, from ListenBrainz or Last.fm, over an equalizer. Works with Spotify and many players."
+
+description: |
+  Shows what you are listening to, with the title and artist over an animated equalizer. It works with every player that can report to ListenBrainz or Last.fm: Spotify, Apple Music, YouTube Music, Plex, Navidrome, Jellyfin and more. When the music stops, the last track stays up, dimmed.
+
+  **Setup, free with Spotify:**
+
+  1. Make an account at [listenbrainz.org](https://listenbrainz.org).
+  2. Connect Spotify there, under Settings, then Music services.
+  3. Type your ListenBrainz username in the page your bar serves (open its address in a browser, then **Apps**).
+
+  Last.fm works too, but needs an API key of your own, and since December 2026 Last.fm only gives those to paying members.
+
+  The equalizer is decoration: the bar does not hear your music. Titles in non-Latin scripts can't be shown.
+
+  **Privacy:** your username, and your API key for Last.fm, are only sent to the service you choose. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+  An independent app, not affiliated with ListenBrainz, Last.fm or Spotify.
+
+controls:
+  start: "Refresh now"
+  encoder: "Show the title, artist or album in large letters"
+  ok: "Big mode: one line across the whole screen"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png

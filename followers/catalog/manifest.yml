@@ -1,0 +1,34 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.followers/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: followers
+
+category: social
+
+short_description: "Your follower counts from GitHub, Bluesky, Mastodon, YouTube, npm and Codeberg, with a party at round numbers."
+
+description: |
+  Up to four counters that take turns: GitHub followers or stars, Bluesky, Mastodon, YouTube subscribers, weekly npm downloads and Codeberg. Each shows the number as large as it fits, what changed today, and the last hours as a graph behind it. Reach a round number and the bar throws confetti.
+
+  **Setup:** pick a service for each counter and type your account name in the page your bar serves (open its address in a browser, then **Apps**). You can paste a link to your profile too. YouTube needs a free API key from Google; the others need nothing.
+
+  **Privacy:** each account name is only sent to the service it belongs to, as are your YouTube key and GitHub token if you enter them. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+  An independent app, not affiliated with the services it shows.
+
+controls:
+  start: "Refresh now, at most once per 30 seconds"
+  encoder: "Previous or next counter"
+  ok: "Pause or resume the rotation"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png
+  - catalog/front-3.png
+  - catalog/front-4.png

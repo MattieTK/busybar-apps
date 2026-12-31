@@ -1,0 +1,37 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.countdown/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: countdown
+
+category: productivity
+
+short_description: "Days until your trips, launches and birthdays. The screen fills as the day comes closer, with confetti at zero."
+
+description: |
+  Big, friendly countdowns to the days you care about. The screen fills with the event's colour as the day comes closer, the last 24 hours count down by the second, and at zero there is confetti and a chime.
+
+  - Up to four events of your own, once, every month or every year.
+  - For birthdays with a birth year it knows which one it is.
+  - After the day it can count up: days since.
+  - With nothing set up it counts down to the weekend, the next holiday and New Year.
+
+  **Setup:** type names and dates in the page your bar serves (open its address in a browser, then **Apps**).
+
+  **Privacy:** it works offline and sends nothing anywhere. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+controls:
+  start: "Cycle through your events; press again to stop"
+  encoder: "Previous or next event"
+  ok: "Days, weeks, or the date; hold to play the celebration"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png
+  - catalog/front-3.png
+  - catalog/front-4.png

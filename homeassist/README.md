@@ -1,4 +1,6 @@
-# Home Assistant
+# Glance for HA
+
+For [Home Assistant](https://www.home-assistant.io), but not affiliated with or endorsed by it.
 
 Puts up to six Home Assistant entities on the BUSY Bar, one per page: the name, the state with its unit, and a
 coloured pixel icon for the kind of entity. Turn the wheel to flip pages. Press OK to toggle a light, switch,

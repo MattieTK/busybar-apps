@@ -10,7 +10,7 @@ share. They run on the bar itself (JavaScript, no cloud account), and every one 
 | [World Clock](worldclock/) | `gg.tk.worldclock` | Your team's cities with work hours, day and night | none, works offline |
 | [Bar Dash](bardash/) | `gg.tk.bardash` | An endless runner for a 72×16 screen | none |
 | [Notify](notify/) | `gg.tk.notify` | [ntfy](https://ntfy.sh) push messages; Start sends "seen" back | ntfy |
-| [Home Assistant](homeassist/) | `gg.tk.homeassist` | Entity states and toggles | your own Home Assistant |
+| [Glance for HA](homeassist/) | `gg.tk.homeassist` | Home Assistant: entity states and toggles | your own Home Assistant |
 | [Now Playing](nowplaying/) | `gg.tk.nowplaying` | The current track with an equalizer | ListenBrainz or Last.fm |
 | [Scores](scores/) | `gg.tk.scores` | Live scores in team colours, 15 leagues | ESPN |
 | [Agile Prices](agile/) | `gg.tk.agile` | Octopus Agile electricity prices and the cheapest time to run things | Octopus Energy |
@@ -22,11 +22,14 @@ share. They run on the bar itself (JavaScript, no cloud account), and every one 
 Each folder has a README with controls, settings, data source and limits, and screenshots in `design/screenshots/`
 (`device-*.png` are captures from a real bar).
 
+What each app sends, and to whom, is in [PRIVACY.md](PRIVACY.md). `catalog/` in each folder is its listing for the
+BUSY Apps Catalog.
+
 ## Entering settings
 
 On the bar itself you can only change switches, numbers and lists. Text (usernames, API keys, stop names) is typed
 in the page the bar serves: open `http://<bar-ip>` (USB: `http://10.0.4.20`) > **Apps** > the app. Apps that can't
-work without such a value (Now Playing, Follower Count, Transit, Home Assistant) say what is missing, and show a QR
+work without such a value (Now Playing, Follower Count, Transit, Glance for HA) say what is missing, and show a QR
 code for that page on the back display. Changes apply within a few seconds while the app runs.
 
 ## Run them

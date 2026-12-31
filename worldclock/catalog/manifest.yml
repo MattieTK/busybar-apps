@@ -1,0 +1,36 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.worldclock/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: worldclock
+
+category: clocks
+
+short_description: "The time in up to four cities, with their sky and working hours, so you know who is awake."
+
+description: |
+  For teams spread over the world: up to four cities, each with its own sky. You see at a glance where it is day, dusk or night, and the time turns **green during working hours**.
+
+  - **Two cities:** half the screen each, with a mark when it is already tomorrow there, or still yesterday.
+  - **All cities:** four codes and times together.
+  - **One city:** a large clock with a timeline of its day.
+
+  Daylight follows the real sun at each place, so it changes with the seasons, and summer time is taken care of. Choose from 30 cities, a 12 or 24-hour clock and your own working hours, all on the bar itself.
+
+  **Privacy:** it works offline and sends nothing anywhere. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+controls:
+  start: "Switch between local times and UTC offsets"
+  encoder: "Next or previous city"
+  ok: "Change view: one city, two cities, all cities"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png
+  - catalog/front-3.png
+  - catalog/front-4.png

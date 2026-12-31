@@ -1,0 +1,36 @@
+# Listing for the BUSY Apps Catalog. Goes to applications/gg.tk.notify/manifest.yml in busy-app/busy-apps-catalog.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/MattieTK/busybar-apps.git
+    commit_sha: "0000000000000000000000000000000000000000"  # the commit to publish
+    subdir: notify
+
+category: utilities
+
+short_description: "Push messages from ntfy on your bar: from scripts, servers, Home Assistant or your phone. Press Start to say \"seen\"."
+
+description: |
+  Anything that can send a message to [ntfy](https://ntfy.sh) can now reach your desk: a script, a build, a server, Home Assistant or the ntfy phone app. The bar blinks its LED, chimes, and shows the title with the message below it. Urgent messages turn the screen red.
+
+  - The last 10 messages stay, so you can scroll back.
+  - Colour, blinking and sound follow the message's priority, and its tag becomes an icon.
+  - Press **Start** to send a "seen" reply to a second topic: your topic name followed by -ack.
+
+  **Setup:** the app makes up a random topic on first start and shows it on the screen, so you can post to it right away. To use your own topic, your own server or an access token, type them in the page your bar serves (open its address in a browser, then **Apps**). Topics on ntfy.sh are public: anyone who knows the name can read them, so pick one that is hard to guess.
+
+  **Privacy:** messages come from ntfy.sh or your own server. Your topic and access token are only sent there; a "seen" reply also holds the title of the message (its text if it has none) and the name of your bar. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+
+  An independent app, not affiliated with ntfy.
+
+controls:
+  start: "Send a \"seen\" reply for the message on screen; with no message open, check now"
+  encoder: "Browse the last 10 messages"
+  ok: "Mark as read and go to the next one; hold to mark all as read"
+  back: "Exit the app"
+
+changelog: "First release."
+
+screenshots:
+  - catalog/front-1.png
+  - catalog/front-2.png
