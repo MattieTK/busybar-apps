@@ -3,16 +3,16 @@
 `gg.tk.worldclock`: the time in up to four cities for remote teams, with day/night and working
 hours at a glance, on the BUSY Bar's 72x16 front display.
 
-![two cities](design/screenshots/pair.png)
-![all four](design/screenshots/grid.png)
-![one city](design/screenshots/single-tokyo.png)
-![12-hour](design/screenshots/single-12h-mumbai.png)
+![pair](design/screenshots/device-pair.png)
+![grid](design/screenshots/device-grid.png)
+![single tokyo](design/screenshots/single-tokyo.png)
+![single 12h mumbai](design/screenshots/single-12h-mumbai.png)
 
 ## What it does
 
 Three views (OK cycles them):
 
-- **Two cities** (default): each row has a sun, sunset or moon icon, the city name, a `+1`/`-1` day
+- **Two cities** (default): each half shows its city's sky (day, dusk or stars), the city name, a `+1`/`-1` day
   marker (relative to the BUSY Bar's own date) and the time.
 - **All cities**: a 2x2 grid of three-letter codes and times. The code's colour shows daylight (amber =
   day, orange = twilight, blue = night). A short amber line over the code means the city is a day ahead

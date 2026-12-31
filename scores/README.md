@@ -1,12 +1,13 @@
 # Scores (`gg.tk.scores`)
 
 Live sports scores at a glance on the BUSY Bar. Today's games for one league, with team abbreviations
-on blocks of the team's own colours, the score in the middle and the state underneath: a blinking red
+on halves in the team's own colours, each score below its team and the state between the names: a blinking red
 dot and the clock while a game is live, `FT` / `Final/OT` when it's over, or the local kickoff time.
 Live games come first, then your teams' games, then upcoming kickoffs, then results.
 
-![live](design/screenshots/live-followed-team.png)
-![nfl](design/screenshots/nfl-live.png)
+![live followed team](design/screenshots/live-followed-team.png)
+![nfl live](design/screenshots/nfl-live.png)
+![final](design/screenshots/device-final.png)
 ![upcoming](design/screenshots/upcoming.png)
 ![detail](design/screenshots/detail.png)
 
@@ -30,7 +31,7 @@ Live games come first, then your teams' games, then upcoming kickoffs, then resu
   *My teams*, the app jumps to that game and lights the BUSY Bar LED in the scoring team's colour.
 - **Upcoming**: `VS` (soccer) / `AT` (US: away team left, home team right) and the kickoff in local time
   (`15:00`, `Tmrw 19:30`, `Sat 17:30`, `14 Nov 20:00`).
-- Dots on the bottom row show which game you're on. An amber pixel in the corner means refreshes have been
+- A marker in the last column shows which game you're on. An amber pixel in the corner means refreshes have been
   failing for over a minute and the scores on screen are stale.
 - **No games today**: shows the league's next game (looking up to 7 months ahead for the off-season). With
   *Only my teams*, it shows the next game of one of your teams within 10 days, or just the league name if

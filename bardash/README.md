@@ -7,7 +7,6 @@ and slide under the paper planes.
 ![title](design/screenshots/title.png)
 ![jump](design/screenshots/jump.png)
 ![new best](design/screenshots/new-best.png)
-![game over](design/screenshots/game-over.png)
 
 ## How it plays
 

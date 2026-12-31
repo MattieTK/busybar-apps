@@ -5,9 +5,9 @@ line badge in the official TfL colour, the destination (scrolling if long) and t
 your walking time set, departures you can no longer make are greyed out and the ones to **leave now**
 for turn green; the board starts at the first train or bus you can still catch.
 
-![tube](design/screenshots/rush-hour-tube.png)
-![bus](design/screenshots/bus-stop.png)
-![status](design/screenshots/line-status.png)
+![rush hour tube](design/screenshots/rush-hour-tube.png)
+![tube](design/screenshots/device-tube.png)
+![line status](design/screenshots/line-status.png)
 
 ## Controls
 
@@ -25,7 +25,7 @@ for turn green; the board starts at the first train or bus you can still catch.
   bus red). Northern is black on the map, which is "off" on LEDs, so it gets a white badge with black text.
 - **Minutes**: `due` (amber, under 45 s), `3m`, `12m`, `1h`. Green = leave now (within 90 s of your walk
   time), grey = you can't make it.
-- A thin bar on the right edge shows the scroll position when there are more than two departures.
+- A marker in the last column shows the scroll position when there are more than two departures.
 - An amber pixel bottom-right means the last refresh failed and the times are counting down from older data.
 - Line status: green Good Service, amber Minor Delays / Special Service, red Severe Delays / Suspended, grey
   Service Closed; the second row scrolls TfL's reason text.

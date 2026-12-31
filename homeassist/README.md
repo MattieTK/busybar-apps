@@ -4,8 +4,9 @@ Puts up to six Home Assistant entities on the BUSY Bar, one per page: the name, 
 coloured pixel icon for the kind of entity. Turn the wheel to flip pages. Press OK to toggle a light, switch,
 fan or cover, lock or unlock a lock, or run a scene or script, without opening the HA app.
 
-![light](design/screenshots/light.png) ![thermostat](design/screenshots/thermostat.png)
-![lock confirm](design/screenshots/lock-confirm.png) ![setup](design/screenshots/setup.png)
+![lock](design/screenshots/device-lock.png)
+![thermostat](design/screenshots/device-thermostat.png)
+![setup](design/screenshots/setup.png)
 
 ## Setup
 

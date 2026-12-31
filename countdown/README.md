@@ -3,16 +3,16 @@
 `gg.tk.countdown`: big, friendly countdowns to the days you care about (holidays, launches, trips,
 birthdays) for the BUSY Bar's 72x16 front display.
 
-![days](design/screenshots/christmas-days.png)
-![under 24h](design/screenshots/launch-under-24h.png)
-![date view](design/screenshots/birthday-date.png)
+![days](design/screenshots/days.png)
+![under 24h](design/screenshots/under-24h.png)
+![valentines](design/screenshots/device-valentines.png)
 ![celebration](design/screenshots/celebration.png)
 
 ## What it does
 
 - Shows the soonest event: a big number of days on the left, the event name (in its own colour) and the
-  unit on the right, and a progress bar along the bottom.
-- The progress bar runs from the end of the previous occurrence (last birthday, last Christmas, last
+  unit on the right. The screen fills with the event's colour from the left as the day comes closer.
+- The fill runs from the end of the previous occurrence (last birthday, last Christmas, last
   payday) to the next one. For a one-off event it starts the day the app first saw the event.
 - Under 24 hours the app switches to the firmware's `countdown` element (HH:MM:SS). The device ticks it,
   so no request is sent per second. The app itself repaints once a minute, aligned to the minute
@@ -26,7 +26,7 @@ birthdays) for the BUSY Bar's 72x16 front display.
   **Weekend** (Friday 17:00; "enjoy it!" until Monday), the **next holiday** (Valentine's Day, Easter,
   Halloween or Christmas, whichever is soonest) and **New Year**.
 - Events are sorted with what is happening now first, then the soonest upcoming, then past events,
-  then events whose settings are invalid. Vertical dots in the right-hand column show which event is
+  then events whose settings are invalid. A marker in the last column shows which event is
   selected.
 
 ## Controls

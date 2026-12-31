@@ -6,10 +6,10 @@ the number as big as fits, and today's change (`+12` green, `-3` red). Crossing 
 (100, 200, 500, 1K, 2K, 5K, 10K ...) throws a party: pixel confetti, the stock chime and the LED in the
 source's colour.
 
-![repo](design/screenshots/repo-stars.png)
+![github](design/screenshots/device-github.png)
+![mastodon](design/screenshots/device-mastodon.png)
 ![bluesky](design/screenshots/bluesky.png)
-![mastodon](design/screenshots/mastodon.png)
-![party](design/screenshots/milestone-party.png)
+![milestone party](design/screenshots/milestone-party.png)
 
 ## Controls
 
@@ -26,9 +26,9 @@ source's colour.
 - Left: the source glyph (drawn for this app as 10x10 pixel art, not the services' logos):
   cat face = GitHub user, star = GitHub repo, butterfly = Bluesky, purple bubble = Mastodon,
   red play button = YouTube, red block = npm, blue mountain = Codeberg.
-- Top: the count, full with separators (`35,485,687`) in the biggest font that fits, else compact (`245M`).
-- Bottom: whose count it is (scrolls if long) and the change since the day's first reading.
-- Right edge: one dot per counter.
+- Bottom: the count, full with separators (`35,485,687`) in the biggest font that fits, else compact (`245M`).
+- Top: whose count it is (scrolls if long) and the change since the day's first reading.
+- Right edge: a marker for which counter is up. Behind it all: the source's colour, and the count's last hours as a graph.
 - A counter that has never loaded shows its error (`Account not found`, `Rate limited, waiting`,
   `Needs YouTube API key`, `No connection`); a counter with an older value and a failed refresh keeps the
   value and shows an amber pixel under the logo.

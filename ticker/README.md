@@ -1,9 +1,9 @@
 # Ticker
 
-Live crypto and stock prices with a 24-hour sparkline, rotating through your watchlist.
+Live crypto and stock prices over a full-screen graph of the last 24 hours, rotating through your watchlist.
 
-![BTC](design/screenshots/device-btc.png)
-![S&P 500](design/screenshots/device-sp500.png)
+![btc](design/screenshots/device-btc.png)
+![sp500](design/screenshots/device-sp500.png)
 
 ## Controls
 

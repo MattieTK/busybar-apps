@@ -12,8 +12,10 @@ curl -H "Title: Server down" -H "Priority: 5" -H "Tags: rotating_light" -d "db-1
 When a message comes in, the bar blinks its LED in the priority colour, plays a short chime, and shows the
 title with the message scrolling below it. The last 10 messages stay in memory so you can scroll back through them.
 
-![message](design/screenshots/message.png) ![urgent](design/screenshots/urgent.png)
-![idle](design/screenshots/idle.png) ![offline](design/screenshots/offline.png)
+![message](design/screenshots/message.png)
+![urgent](design/screenshots/urgent.png)
+![idle](design/screenshots/idle.png)
+![offline](design/screenshots/offline.png)
 
 ## Setup
 

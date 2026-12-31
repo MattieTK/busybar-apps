@@ -2,13 +2,15 @@
 
 A bespoke BUSY Bar app that follows Cloudflare's stock (**NYSE: NET**) next to an orange pixel-art cloud.
 
-![price](design/screenshots/price.png)
-![details](design/screenshots/details.png)
+![price](design/screenshots/device-price.png)
+![year](design/screenshots/device-year.png)
+![details](design/screenshots/device-details.png)
 
 - **Left:** orange cloud (big orange cloud + lighter puff), with the ticker printed on it.
-- **Right, top:** last price (never truncated; drops the `$` or shrinks if it ever needs to).
-- **Right, bottom:** change over the selected range (green/red) and a sparkline.
-- A dot left of the price **breathes** to show the session: green = market open, amber = pre-market / after hours,
+- **Right, top:** the range and the change over it (green/red).
+- **Right, bottom:** last price (never truncated; drops the `$` or shrinks if it ever needs to).
+- **Behind it:** the price over the chosen range, as a graph across the whole screen.
+- A dot in the top left corner **breathes** to show the session: green = market open, amber = pre-market / after hours,
   off = closed. The pulse is a looping `.anim` the firmware plays on its own (no requests); regenerate it with
   `node netcloud/design/make-pulse.mjs`. The price shown is still the regular-session price.
 

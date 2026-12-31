@@ -2,11 +2,13 @@
 
 Shows what you're listening to on the BUSY Bar: Spotify, Apple Music, YouTube Music, Plex, Navidrome, or any
 player that scrobbles to **ListenBrainz** or **Last.fm**. While a track plays you get the title and artist
-(scrolled by the device itself) next to a small animated equalizer. When playback stops, the last track stays
+(scrolled by the device itself) over an animated equalizer that fills the screen. When playback stops, the last track stays
 up, dimmed, with "last played 12m ago".
 
-![playing](design/screenshots/playing.png) ![artist view](design/screenshots/artist-view.png)
-![big mode](design/screenshots/big-mode.png) ![idle](design/screenshots/idle.png)
+![playing](design/screenshots/device-playing.png)
+![album](design/screenshots/device-album.png)
+![idle](design/screenshots/device-idle.png)
+![big](design/screenshots/device-big.png)
 
 
 **Spotify, for free:** link Spotify to a free [ListenBrainz](https://listenbrainz.org) account (Settings > Music services)
@@ -29,7 +31,7 @@ within a few seconds.
 
 | Control | Action |
 |---|---|
-| Encoder | switch the big line between **title**, **artist** and **album**. The three segments under the equalizer show which view is active. |
+| Encoder | switch the big line between **title**, **artist** and **album**. A marker in the last column shows which view is active. |
 | OK (short) | toggle **big mode**: one line in the large font across the whole screen, readable from across the room. The equalizer stops in big mode, so the app only redraws when the track changes. |
 | Start (short) | refresh now |
 | Back (short) | quit |
@@ -38,7 +40,7 @@ within a few seconds.
 
 | State | Screen |
 |---|---|
-| Playing | equalizer (3 bars, about 4 frames/s) in the source's colour (orange for ListenBrainz, red for Last.fm), big line in white, the other field below in the source colour |
+| Playing | full-width equalizer (about 3 frames/s) in the source's colour (orange for ListenBrainz, red for Last.fm), big line in white, the other field below in the source colour |
 | Not playing | flat grey bars, big line dimmed, `last played 12m ago` (or `played 2h ago` when the long form doesn't fit) in dim amber, updated each minute |
 | No listens | `No listens yet` |
 | Error with no data yet | the reason in amber: `No ListenBrainz user "x"`, `Invalid Last.fm API key`, `No such Last.fm user`, `Last.fm profile is private`, `Rate limited, waiting`, `Offline, retrying`, `Server timed out`, `ListenBrainz error 500` |
