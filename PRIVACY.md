@@ -17,7 +17,7 @@ plus what is in this table.
 | Glance for HA | Your own Home Assistant, at the address you enter | Your access token, the entities you list and the actions you press | none, it is your server |
 | Speed Test | A helper script on your own computer, which contacts Cloudflare | Meaningless test data, to measure the speed | [Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | Scores | ESPN | The league and the dates you look at. Your list of teams stays on the bar | [ESPN (Disney)](https://privacy.thewaltdisneycompany.com/en/) |
-| Ticker | CoinGecko and Yahoo Finance | The coins and shares in your list | [CoinGecko](https://www.coingecko.com/en/privacy), [Yahoo](https://legal.yahoo.com/us/en/yahoo/privacy/index.html) |
+| Ticker | CoinGecko and Yahoo Finance; CNBC if Yahoo does not answer | The coins and shares in your list | [CoinGecko](https://www.coingecko.com/en/privacy), [Yahoo](https://legal.yahoo.com/us/en/yahoo/privacy/index.html), [CNBC (Versant)](https://www.versantprivacy.com/privacy) |
 | NET Cloud | Yahoo Finance | The share symbol | [Yahoo](https://legal.yahoo.com/us/en/yahoo/privacy/index.html) |
 | World Clock, Countdown, Bar Dash | Nothing | Nothing: they work offline | |
 

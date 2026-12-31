@@ -5,7 +5,7 @@ share. They run on the bar itself (JavaScript, no cloud account), and every one 
 
 | App | id | What it does | Data |
 |---|---|---|---|
-| [Ticker](ticker/) | `gg.tk.ticker` | Crypto and stock prices with a 24h graph | CoinGecko, Yahoo |
+| [Ticker](ticker/) | `gg.tk.ticker` | Crypto and stock prices with a 24h graph | CoinGecko, Yahoo, CNBC |
 | [Countdown](countdown/) | `gg.tk.countdown` | Days until your events, with a celebration at zero | none, works offline |
 | [World Clock](worldclock/) | `gg.tk.worldclock` | Your team's cities with work hours, day and night | none, works offline |
 | [Bar Dash](bardash/) | `gg.tk.bardash` | An endless runner for a 72×16 screen | none |

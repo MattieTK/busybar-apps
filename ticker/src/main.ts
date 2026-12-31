@@ -39,6 +39,9 @@ let paused = false;
 let status: "loading" | "ok" | "error" = "loading";
 let errorText = "";
 let lastOk = 0;
+/** When each symbol last got a price, and how old that may be before it is marked. */
+let seen: Record<string, number> = {};
+let maxAge = 180_000;
 /** Brief overlay ("Paused", "Refreshing") shown for a moment after a button press. */
 let toast = "";
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -58,7 +61,7 @@ function draw(f: Frame): void {
   const full = formatPrice(q.price, q.currency);
   const bare = full.replace(/^\$/, "");
   const choice = ([[full, "bold"], [bare, "bold"], [full, "normal"], [bare, "normal"], [full, "small"], [bare, "small"]] as const).find(([s, font]) => width(s, font) <= 67) ?? [bare, "small" as const];
-  const stale = status === "error" && Date.now() - lastOk > 60_000;
+  const stale = (status === "error" && Date.now() - lastOk > 60_000) || Date.now() - (seen[q.key] ?? 0) > maxAge;
   backdrop(f, { tint: t, graph: spread(q.spark, 72), quiet: [[1, 3 + width(choice[0], choice[1])]] }, { index: index % quotes.length, count: quotes.length, color: paused ? "#FFB000" : undefined });
   f.text("label", q.label, 2, LABEL_Y, { font: "small", color: C.white });
   f.text("change", formatChange(q.change), 69, LABEL_Y, { font: "small", color: t.label, align: "top_right" });
@@ -82,6 +85,7 @@ function reset(): void {
   status = "loading";
   errorText = "";
   lastOk = 0;
+  seen = {};
   toast = "";
   toastTimer = undefined;
 }
@@ -135,6 +139,8 @@ function main(): void {
       refresh_minutes: Math.max(1, num(s.refresh_minutes, 2)),
     };
 
+    maxAge = (settings.refresh_minutes + 1) * 60_000;
+
     const refresh = async () => {
       const crypto = list(settings.crypto);
       const stocks = list(settings.stocks);
@@ -142,12 +148,21 @@ function main(): void {
       const results = await Promise.allSettled([fetchCrypto(crypto, settings.currency), ...stocks.map(fetchStock)]);
       const fresh: Quote[] = [];
       let firstError = "";
-      for (const r of results) {
-        if (r.status === "fulfilled") fresh.push(...(Array.isArray(r.value) ? r.value : [r.value]));
-        else if (!firstError) firstError = r.reason instanceof Error ? r.reason.message : String(r.reason);
-      }
+      let news = 0;
+      results.forEach((r, i) => {
+        if (r.status === "fulfilled") {
+          const got = Array.isArray(r.value) ? r.value : [r.value];
+          for (const q of got) seen[q.key] = Date.now();
+          news += got.length;
+          fresh.push(...got);
+          return;
+        }
+        if (!firstError) firstError = r.reason instanceof Error ? r.reason.message : String(r.reason);
+        // No answer for this one: keep its last price.
+        fresh.push(...quotes.filter((q) => (i === 0 ? q.key.startsWith("c:") : q.key === `s:${stocks[i - 1]}`)));
+      });
       if (app.stopped) return;
-      if (fresh.length > 0) {
+      if (news > 0) {
         // Keep the selected symbol selected across refreshes.
         const key = quotes[index]?.key;
         quotes = fresh;
@@ -157,7 +172,7 @@ function main(): void {
         lastOk = Date.now();
       }
       if (firstError) console.warn(`${APP}: ${firstError}`);
-      if (fresh.length === 0) throw new Error(firstError || "no data");
+      if (news === 0) throw new Error(firstError || "no data");
       screen.paint();
     };
 

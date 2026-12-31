@@ -17,7 +17,7 @@ description: |
 
   **Setup:** it starts with the Premier League; choose another league on the bar. To follow your own teams, type their short names, such as ARS,LIV, in the page your bar serves (open its address in a browser, then **Apps**). No account needed.
 
-  Scores come from ESPN's public data, can be a minute or so behind, and are not guaranteed.
+  **Where scores come from:** ESPN's public score pages. This is an unofficial source: it needs no key or account, and can change without notice. Scores can be a minute or so behind.
 
   **Privacy:** it asks ESPN for the games of your league. Your list of teams stays on the bar. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
 

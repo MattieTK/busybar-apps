@@ -1,12 +1,13 @@
 {
   "name": "ticker",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Crypto and stock prices",
   "author": "Matt TK",
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
+    "test": "node test/backup.test.mjs",
     "build": "busy-cli build",
     "app:install": "busy-cli app install",
     "app:uninstall": "busy-cli app uninstall",

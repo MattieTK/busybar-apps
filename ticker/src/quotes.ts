@@ -1,9 +1,10 @@
 // Price sources. Both are keyless and return a few KB per symbol.
 //   crypto: CoinGecko /coins/markets (price, 24h change, 7d hourly sparkline)
-//   stocks: Yahoo Finance v8 chart (today's 15-minute closes)
+//   stocks: Yahoo Finance v8 chart (today's 15-minute closes), on two addresses; CNBC when neither answers
 
-import { getJson, qs } from "@shared/net";
+import { getJson, HttpError, qs } from "@shared/net";
 import { ascii } from "@shared/text";
+import { cnbcPrice, cnbcSymbol, continueLine, type CnbcAnswer } from "./backup.ts";
 
 export interface Quote {
   /** Stable key, e.g. "c:bitcoin" or "s:AAPL". */
@@ -71,21 +72,71 @@ interface Chart {
 
 const ALIASES: Record<string, string> = { "^GSPC": "S&P", "^DJI": "DOW", "^IXIC": "NASDQ", "^FTSE": "FTSE", "^N225": "NIKEI", "^GDAXI": "DAX" };
 
-export async function fetchStock(symbol: string): Promise<Quote> {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}${qs({ range: "1d", interval: "15m" })}`;
-  const data = await getJson<Chart>(url, { "User-Agent": "Mozilla/5.0 (BUSY Bar Ticker)" });
-  const r = data.chart.result?.[0];
-  if (!r) throw new Error(`${symbol}: ${data.chart.error?.description ?? "no data"}`);
-  const prev = r.meta.chartPreviousClose ?? r.meta.previousClose ?? r.meta.regularMarketPrice;
-  const closes = (r.indicators.quote[0]?.close ?? []).filter((v): v is number => v !== null);
+const UA = { "User-Agent": "Mozilla/5.0 (BUSY Bar Ticker)" };
+const SOURCES = ["query1", "query2", "cnbc"];
+/** Which source to ask first. Yahoo's first address, unless another one had to stand in less than 10 minutes ago. */
+let first = 0;
+let firstUntil = 0;
+/** The day's line per symbol, for when only the price can be had. */
+const lines: Record<string, { prev: number; spark: number[] } | undefined> = {};
+
+function stock(symbol: string, price: number, prev: number, spark: number[], currency: string): Quote {
   return {
     key: `s:${symbol}`,
     label: ALIASES[symbol] ?? ascii(symbol.replace(/\..*$/, "")).slice(0, 5),
-    price: r.meta.regularMarketPrice,
-    change: prev ? ((r.meta.regularMarketPrice - prev) / prev) * 100 : 0,
-    spark: downsample([prev, ...closes], 32),
-    currency: (r.meta.currency ?? "USD").toLowerCase(),
+    price,
+    change: prev ? ((price - prev) / prev) * 100 : 0,
+    spark: downsample(spark, 32),
+    currency: currency.toLowerCase(),
   };
+}
+
+async function fromYahoo(host: string, symbol: string): Promise<Quote> {
+  const url = `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}${qs({ range: "1d", interval: "15m" })}`;
+  const data = await getJson<Chart>(url, UA, 8000);
+  const r = data.chart.result?.[0];
+  if (!r) throw new Error(`${symbol}: ${data.chart.error?.description ?? "no data"}`);
+  const price = r.meta.regularMarketPrice;
+  const prev = r.meta.chartPreviousClose ?? r.meta.previousClose ?? price;
+  const closes = (r.indicators.quote[0]?.close ?? []).filter((v): v is number => v !== null);
+  const q = stock(symbol, price, prev, [prev, ...closes], r.meta.currency ?? "USD");
+  lines[symbol] = { prev, spark: q.spark };
+  return q;
+}
+
+async function fromCnbc(symbol: string): Promise<Quote> {
+  const code = cnbcSymbol(symbol);
+  if (!code) throw new Error(`${symbol}: no stand-in`);
+  const url = `https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol${qs({ requestMethod: "itv", noform: 1, output: "json", symbols: code })}`;
+  const now = cnbcPrice(await getJson<CnbcAnswer>(url, UA, 8000));
+  if (!now) throw new Error(`${symbol}: unknown at CNBC`);
+  return stock(symbol, now.price, now.prev, continueLine(lines[symbol], now), now.currency);
+}
+
+export async function fetchStock(symbol: string): Promise<Quote> {
+  const start = Date.now() < firstUntil ? first : 0;
+  let problem: unknown;
+  let unknown = false;
+  for (let i = 0; i < SOURCES.length; i++) {
+    const n = (start + i) % SOURCES.length;
+    const source = SOURCES[n]!;
+    // Yahoo's two addresses are one service: if one does not know the symbol, nor does the other.
+    if (unknown && source !== "cnbc") continue;
+    try {
+      const q = source === "cnbc" ? await fromCnbc(symbol) : await fromYahoo(source, symbol);
+      if (n !== start && !unknown) {
+        first = n;
+        firstUntil = Date.now() + 600_000;
+        console.warn(`ticker: ${symbol} from ${source}`);
+      }
+      return q;
+    } catch (err) {
+      if (err instanceof HttpError && err.status === 404) { unknown = true; problem = new Error(`${symbol}: not found`); }
+      else if (source !== "cnbc" && !unknown) problem = err; // Yahoo's reason says more than the stand-in's
+      problem = problem ?? err;
+    }
+  }
+  throw problem;
 }
 
 /** "78,143" / "2,276.3" / "0.4521" / "1.23M" — at most ~8 characters. */

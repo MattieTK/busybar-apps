@@ -11,15 +11,15 @@ category: info-feeds
 short_description: "Crypto and share prices that take turns, each over a full-screen graph of its last 24 hours."
 
 description: |
-  Your watchlist, one price at a time, with the last day drawn behind it: green when it is up, red when it is down. Up to eight coins, shares and indices.
+  Your watchlist, one price at a time, with the last day drawn behind it: green when it is up, red when it is down. Up to eight coins, and eight shares or indices.
 
   **Setup:** it starts with Bitcoin, Ethereum, Solana, Apple, Nvidia and the S&P 500. Type your own list in the page your bar serves (open its address in a browser, then **Apps**): coins by their CoinGecko id, such as bitcoin, and shares by their Yahoo Finance symbol, such as AAPL. No account or API key needed.
 
-  Prices come from CoinGecko and Yahoo Finance, can be delayed, and are not meant for trading.
+  **Where prices come from:** coins from CoinGecko, shares from Yahoo Finance. If Yahoo does not answer, CNBC stands in for most shares and indices, with the price and the day's change but no new graph. The share prices are unofficial sources: they need no key or account, and can be limited or change without notice. Prices can be delayed; an amber mark after the symbol means an old one. This is not investment advice.
 
-  **Privacy:** it asks those two services for the symbols in your list. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
+  **Privacy:** it asks those services for the symbols in your list. Nothing goes to the author. [Privacy policy](https://github.com/MattieTK/busybar-apps/blob/main/PRIVACY.md).
 
-  An independent app, not affiliated with CoinGecko or Yahoo.
+  An independent app, not affiliated with CoinGecko, Yahoo or CNBC.
 
 controls:
   start: "Refresh now"
